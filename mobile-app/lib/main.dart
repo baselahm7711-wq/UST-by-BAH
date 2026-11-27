@@ -68,6 +68,32 @@ class _UstByBahAppState extends State<UstByBahApp> {
     }
   }
 
+  Map<String, int> _computeTotals() {
+    int totalCourses = 0;
+    int totalFaculty = 0;
+    int totalStudents = 0;
+
+    for (final rawScope in scopeStore.values) {
+      if (rawScope is Map<String, dynamic>) {
+        if (rawScope['courses'] is List) {
+          totalCourses += (rawScope['courses'] as List).length;
+        }
+        if (rawScope['faculty'] is List) {
+          totalFaculty += (rawScope['faculty'] as List).length;
+        }
+        if (rawScope['students'] is List) {
+          totalStudents += (rawScope['students'] as List).length;
+        }
+      }
+    }
+
+    return {
+      'courses': totalCourses,
+      'faculty': totalFaculty,
+      'students': totalStudents,
+    };
+  }
+
   List<String> _entriesFor(String keyName) {
     final scopeKey = '2023-2024__S${selectedSemester}__${selectedDept}__L$selectedLevel';
     final rawScope = scopeStore[scopeKey];
@@ -110,8 +136,33 @@ class _UstByBahAppState extends State<UstByBahApp> {
     );
   }
 
+  Widget _buildStatTile(String label, int count, Color valueColor) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF8FAFC),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.black12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+            const SizedBox(height: 4),
+            Text(
+              '$count',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: valueColor),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final totals = _computeTotals();
     final courses = _entriesFor('courses');
     final faculty = _entriesFor('faculty');
     final students = _entriesFor('students');
@@ -173,6 +224,32 @@ class _UstByBahAppState extends State<UstByBahApp> {
                 ),
                 child: Text(statusMessage, style: const TextStyle(color: navy, fontWeight: FontWeight.w600)),
               ),
+            Card(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic ? 'الملخص الإجمالي عبر النطاقات' : 'Total Summary Across Scopes',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: navy),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        _buildStatTile(isArabic ? 'المقررات' : 'Courses', totals['courses'] ?? 0, navy),
+                        const SizedBox(width: 8),
+                        _buildStatTile(isArabic ? 'الدكاترة' : 'Faculty', totals['faculty'] ?? 0, teal),
+                        const SizedBox(width: 8),
+                        _buildStatTile(isArabic ? 'الطلاب' : 'Students', totals['students'] ?? 0, navy),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Card(
               color: Colors.white,
               child: Padding(
