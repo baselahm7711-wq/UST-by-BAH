@@ -18,7 +18,7 @@ class _UstByBahAppState extends State<UstByBahApp> {
   int selectedLevel = 1;
   int selectedSemester = 1;
   String searchQuery = '';
-  Map<String, dynamic> scopeStore = {};
+  Map<String, Map<String, List<String>>> scopeStore = {};
   String statusMessage = '';
   final TextEditingController jsonController = TextEditingController();
   final TextEditingController searchController = TextEditingController();
@@ -26,7 +26,7 @@ class _UstByBahAppState extends State<UstByBahApp> {
   static const Color navy = Color(0xFF0F2C59);
   static const Color teal = Color(0xFF00A896);
 
-  static const List> departments = [
+  static const List<Map<String, String>> departments = [
     {'code': 'MED', 'ar': 'الطب البشري', 'en': 'Human Medicine'},
     {'code': 'PHARM', 'ar': 'الصيدلة', 'en': 'Pharmacy'},
     {'code': 'MLS', 'ar': 'المختبرات الطبية', 'en': 'Medical Laboratories'},
@@ -42,21 +42,53 @@ class _UstByBahAppState extends State<UstByBahApp> {
     super.dispose();
   }
 
+  List<String> _normalizeList(dynamic rawList) {
+    if (rawList is! List) return const [];
+    final seen = <String>{};
+    final result = <String>[];
+    for (final raw in rawList) {
+      final val = (raw ?? '').toString().trim();
+      if (val.isEmpty) continue;
+      final key = val.toLowerCase();
+      if (seen.add(key)) {
+        result.add(val);
+      }
+    }
+    return result;
+  }
+
+  Map<String, Map<String, List<String>>> _sanitizeScopeStore(dynamic rawStore) {
+    final cleaned = <String, Map<String, List<String>>>{};
+    if (rawStore is! Map) return cleaned;
+    rawStore.forEach((key, value) {
+      final cleanKey = key.toString().trim();
+      if (cleanKey.isEmpty) return;
+      final mapVal = value is Map ? value : const <dynamic, dynamic>{};
+      cleaned[cleanKey] = {
+        'courses': _normalizeList(mapVal['courses']),
+        'faculty': _normalizeList(mapVal['faculty']),
+        'students': _normalizeList(mapVal['students']),
+      };
+    });
+    return cleaned;
+  }
+
   void _importJson() {
     try {
       final decoded = jsonDecode(jsonController.text);
-      if (decoded is Map<String, dynamic> && decoded['scopeStore'] is Map<String, dynamic>) {
+      if (decoded is Map<String, dynamic> && decoded['scopeStore'] is Map) {
+        final sanitized = _sanitizeScopeStore(decoded['scopeStore']);
         setState(() {
-          scopeStore = decoded['scopeStore'] as Map<String, dynamic>;
+          scopeStore = sanitized;
           statusMessage = isArabic
-              ? 'تم استيراد بيانات JSON وتحديث النطاقات بنجاح.'
-              : 'JSON imported and scopes updated successfully.';
+              ? 'تم استيراد بيانات JSON وتنظيف النطاقات بنجاح.'
+              : 'JSON imported and scopes sanitized successfully.';
         });
       } else {
         setState(() {
           statusMessage = isArabic
-              ? 'لم يتم العثور على حقل scopeStore في JSON.'
-              : 'Missing scopeStore field in JSON.';
+              ? 'لم يتم العثور على حقل scopeStore صالح في JSON.'
+              : 'Missing valid scopeStore field in JSON.';
         });
       }
     } catch (_) {
@@ -83,18 +115,10 @@ class _UstByBahAppState extends State<UstByBahApp> {
     int totalFaculty = 0;
     int totalStudents = 0;
 
-    for (final rawScope in scopeStore.values) {
-      if (rawScope is Map<String, dynamic>) {
-        if (rawScope['courses'] is List) {
-          totalCourses += (rawScope['courses'] as List).length;
-        }
-        if (rawScope['faculty'] is List) {
-          totalFaculty += (rawScope['faculty'] as List).length;
-        }
-        if (rawScope['students'] is List) {
-          totalStudents += (rawScope['students'] as List).length;
-        }
-      }
+    for (final scope in scopeStore.values) {
+      totalCourses += scope['courses']?.length ?? 0;
+      totalFaculty += scope['faculty']?.length ?? 0;
+      totalStudents += scope['students']?.length ?? 0;
     }
 
     return {
@@ -104,13 +128,11 @@ class _UstByBahAppState extends State<UstByBahApp> {
     };
   }
 
+  String get _currentScopeKey =>
+      '2023-2024__S${selectedSemester}__${selectedDept}__L$selectedLevel';
+
   List<String> _entriesFor(String keyName) {
-    final scopeKey = '2023-2024__S${selectedSemester}__${selectedDept}__L$selectedLevel';
-    final rawScope = scopeStore[scopeKey];
-    List<String> items = const [];
-    if (rawScope is Map<String, dynamic> && rawScope[keyName] is List) {
-      items = (rawScope[keyName] as List).map((e) => e.toString()).toList();
-    }
+    final items = scopeStore[_currentScopeKey]?[keyName] ?? const <String>[];
     final q = searchQuery.trim().toLowerCase();
     if (q.isEmpty) return items;
     return items.where((item) => item.toLowerCase().contains(q)).toList();
@@ -176,191 +198,7 @@ class _UstByBahAppState extends State<UstByBahApp> {
     final courses = _entriesFor('courses');
     final faculty = _entriesFor('faculty');
     final students = _entriesFor('students');
-
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'UST by BAH',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: navy,
-cd ~/UST-by-BAH/mobile-app/lib && cat << 'EOF' > main.dart
-import 'dart:convert';
-import 'package:flutter/material.dart';
-
-void main() {
-  runApp(const UstByBahApp());
-}
-
-class UstByBahApp extends StatefulWidget {
-  const UstByBahApp({super.key});
-
-  @override
-  State<UstByBahApp> createState() => _UstByBahAppState();
-}
-
-class _UstByBahAppState extends State<UstByBahApp> {
-  bool isArabic = true;
-  String selectedDept = 'MED';
-  int selectedLevel = 1;
-  int selectedSemester = 1;
-  String searchQuery = '';
-  Map<String, dynamic> scopeStore = {};
-  String statusMessage = '';
-  final TextEditingController jsonController = TextEditingController();
-  final TextEditingController searchController = TextEditingController();
-
-  static const Color navy = Color(0xFF0F2C59);
-  static const Color teal = Color(0xFF00A896);
-
-  static const List> departments = [
-    {'code': 'MED', 'ar': 'الطب البشري', 'en': 'Human Medicine'},
-    {'code': 'PHARM', 'ar': 'الصيدلة', 'en': 'Pharmacy'},
-    {'code': 'MLS', 'ar': 'المختبرات الطبية', 'en': 'Medical Laboratories'},
-    {'code': 'NURS', 'ar': 'التمريض', 'en': 'Nursing'},
-    {'code': 'DENT', 'ar': 'طب وجراحة الأسنان', 'en': 'Dental Medicine and Surgery'},
-    {'code': 'HS', 'ar': 'العلوم الصحية', 'en': 'Health Sciences'},
-  ];
-
-  @override
-  void dispose() {
-    jsonController.dispose();
-    searchController.dispose();
-    super.dispose();
-  }
-
-  void _importJson() {
-    try {
-      final decoded = jsonDecode(jsonController.text);
-      if (decoded is Map<String, dynamic> && decoded['scopeStore'] is Map<String, dynamic>) {
-        setState(() {
-          scopeStore = decoded['scopeStore'] as Map<String, dynamic>;
-          statusMessage = isArabic
-              ? 'تم استيراد بيانات JSON وتحديث النطاقات بنجاح.'
-              : 'JSON imported and scopes updated successfully.';
-        });
-      } else {
-        setState(() {
-          statusMessage = isArabic
-              ? 'لم يتم العثور على حقل scopeStore في JSON.'
-              : 'Missing scopeStore field in JSON.';
-        });
-      }
-    } catch (_) {
-      setState(() {
-        statusMessage = isArabic
-            ? 'صيغة JSON غير صالحة.'
-            : 'Invalid JSON format.';
-      });
-    }
-  }
-
-  void _clearImportedJson() {
-    setState(() {
-      scopeStore = {};
-      jsonController.clear();
-      statusMessage = isArabic
-          ? 'تم تصفير بيانات JSON المستوردة والملخص الإجمالي.'
-          : 'Cleared imported JSON data and reset total summary.';
-    });
-  }
-
-  Map<String, int> _computeTotals() {
-    int totalCourses = 0;
-    int totalFaculty = 0;
-    int totalStudents = 0;
-
-    for (final rawScope in scopeStore.values) {
-      if (rawScope is Map<String, dynamic>) {
-        if (rawScope['courses'] is List) {
-          totalCourses += (rawScope['courses'] as List).length;
-        }
-        if (rawScope['faculty'] is List) {
-          totalFaculty += (rawScope['faculty'] as List).length;
-        }
-        if (rawScope['students'] is List) {
-          totalStudents += (rawScope['students'] as List).length;
-        }
-      }
-    }
-
-    return {
-      'courses': totalCourses,
-      'faculty': totalFaculty,
-      'students': totalStudents,
-    };
-  }
-
-  List<String> _entriesFor(String keyName) {
-    final scopeKey = '2023-2024__S${selectedSemester}__${selectedDept}__L$selectedLevel';
-    final rawScope = scopeStore[scopeKey];
-    List<String> items = const [];
-    if (rawScope is Map<String, dynamic> && rawScope[keyName] is List) {
-      items = (rawScope[keyName] as List).map((e) => e.toString()).toList();
-    }
-    final q = searchQuery.trim().toLowerCase();
-    if (q.isEmpty) return items;
-    return items.where((item) => item.toLowerCase().contains(q)).toList();
-  }
-
-  Widget _buildEntrySection(String title, List<String> items) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$title (${items.length})',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: navy),
-          ),
-          const SizedBox(height: 4),
-          if (items.isEmpty)
-            Text(
-              searchQuery.trim().isNotEmpty
-                  ? (isArabic ? 'لا توجد نتائج مطابقة للبحث.' : 'No matching entries found.')
-                  : (isArabic ? 'لا توجد عناصر في هذا النطاق.' : 'No entries in this scope.'),
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
-            )
-          else
-            ...items.map(
-              (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text('• $item', style: const TextStyle(fontSize: 13)),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatTile(String label, int count, Color valueColor) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.black12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: const TextStyle(fontSize: 11, color: Colors.black54)),
-            const SizedBox(height: 4),
-            Text(
-              '$count',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: valueColor),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final totals = _computeTotals();
-    final courses = _entriesFor('courses');
-    final faculty = _entriesFor('faculty');
-    final students = _entriesFor('students');
+    final rawScope = scopeStore[_currentScopeKey] ?? const <String, List<String>>{};
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -417,7 +255,10 @@ class _UstByBahAppState extends State<UstByBahApp> {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: teal),
                 ),
-                child: Text(statusMessage, style: const TextStyle(color: navy, fontWeight: FontWeight.w600)),
+                child: Text(
+                  statusMessage,
+                  style: const TextStyle(color: navy, fontWeight: FontWeight.w600),
+                ),
               ),
             Card(
               color: Colors.white,
@@ -530,6 +371,13 @@ class _UstByBahAppState extends State<UstByBahApp> {
                           ? 'بيانات النطاق ($selectedDept - المستوى $selectedLevel - الفصل $selectedSemester)'
                           : 'Scope Data ($selectedDept - Level $selectedLevel - Sem $selectedSemester)',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: navy),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$_currentScopeKey | '
+                      '${isArabic ? 'إجمالي النطاق' : 'Scope Total'}: '
+                      '${(rawScope['courses']?.length ?? 0) + (rawScope['faculty']?.length ?? 0) + (rawScope['students']?.length ?? 0)}',
+                      style: const TextStyle(fontSize: 11, color: Colors.black54),
                     ),
                     const SizedBox(height: 10),
                     TextField(

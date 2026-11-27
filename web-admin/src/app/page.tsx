@@ -11,6 +11,7 @@ import {
   exportAsWord,
   exportAsPdf,
   importFromUploadedFile,
+  sanitizePersistedState,
 } from '../utils/fileIO';
 
 type Lang = 'ar' | 'en';
