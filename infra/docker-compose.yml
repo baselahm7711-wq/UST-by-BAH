@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ust-bah-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ust_bah
+      POSTGRES_USER: ust_bah
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-this-db-password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ust_bah_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ust_bah -d ust_bah"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  ust_bah_pgdata:

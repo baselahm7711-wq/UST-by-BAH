@@ -1,0 +1,181 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum UserStatus {\n  ACTIVE\n  DISABLED\n}
+enum AttendanceStatus {\n  PRESENT\n  ABSENT\n  LATE\n  EXCUSED\n}
+enum LectureStatus {\n  DRAFT\n  SUBMITTED\n  REVIEWED\n  APPROVED\n  REJECTED\n}
+model User {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+  fullName     String
+  status       UserStatus @default(ACTIVE)
+  roles        UserRole[]
+  doctor       Doctor?
+  student      Student?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  auditLogs    AuditLog[] @relation("ActorAudit")
+}
+model Role {
+  id String @id @default(cuid())
+  name String @unique
+  description String?
+  permissions RolePermission[]
+  users UserRole[]
+}
+model Permission {
+  id String @id @default(cuid())
+  key String @unique
+  description String?
+  roles RolePermission[]
+}
+model UserRole {
+  userId String
+  roleId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  role Role @relation(fields:[roleId], references:[id], onDelete:Cascade)
+  @@id([userId, roleId])
+}
+model RolePermission {
+  roleId String
+  permissionId String
+  role Role @relation(fields:[roleId], references:[id], onDelete:Cascade)
+  permission Permission @relation(fields:[permissionId], references:[id], onDelete:Cascade)
+  @@id([roleId, permissionId])
+}
+model Faculty {
+  id String @id @default(cuid())
+  nameAr String
+  nameEn String
+  departments Department[]
+}
+model Department {
+  id String @id @default(cuid())
+  facultyId String
+  faculty Faculty @relation(fields:[facultyId], references:[id], onDelete:Cascade)
+  nameAr String
+  nameEn String
+  levels Level[]
+  doctors Doctor[]
+  students Student[]
+  courses Course[]
+  @@unique([facultyId, nameEn])
+}
+model Level {
+  id String @id @default(cuid())
+  departmentId String
+  department Department @relation(fields:[departmentId], references:[id], onDelete:Cascade)
+  number Int
+  semesters Semester[]
+  students Student[]
+  @@unique([departmentId, number])
+}
+model AcademicYear {
+  id String @id @default(cuid())
+  name String @unique
+  semesters Semester[]
+}
+model Semester {
+  id String @id @default(cuid())
+  academicYearId String
+  academicYear AcademicYear @relation(fields:[academicYearId], references:[id], onDelete:Cascade)
+  levelId String
+  level Level @relation(fields:[levelId], references:[id], onDelete:Cascade)
+  number Int
+  startDate DateTime?
+  endDate DateTime?
+  sections Section[]
+  @@unique([academicYearId, levelId, number])
+}
+model Doctor {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  departmentId String
+  department Department @relation(fields:[departmentId], references:[id])
+  lectures Lecture[]
+}
+model Student {
+  id String @id @default(cuid())
+  userId String @unique
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  departmentId String
+  department Department @relation(fields:[departmentId], references:[id])
+  levelId String
+  level Level @relation(fields:[levelId], references:[id])
+  studentNumber String @unique
+  enrollments Enrollment[]
+  attendances Attendance[]
+}
+model Course {
+  id String @id @default(cuid())
+  code String @unique
+  nameAr String
+  nameEn String
+  creditHours Int @default(0)
+  departmentId String
+  department Department @relation(fields:[departmentId], references:[id])
+  sections Section[]
+}
+model Section {
+  id String @id @default(cuid())
+  courseId String
+  course Course @relation(fields:[courseId], references:[id])
+  semesterId String
+  semester Semester @relation(fields:[semesterId], references:[id])
+  sectionCode String
+  schedule Json?
+  lectures Lecture[]
+  enrollments Enrollment[]
+  @@unique([semesterId, sectionCode])
+}
+model Enrollment {
+  id String @id @default(cuid())
+  studentId String
+  sectionId String
+  student Student @relation(fields:[studentId], references:[id], onDelete:Cascade)
+  section Section @relation(fields:[sectionId], references:[id], onDelete:Cascade)
+  @@unique([studentId, sectionId])
+}
+model Lecture {
+  id String @id @default(cuid())
+  sectionId String
+  section Section @relation(fields:[sectionId], references:[id])
+  doctorId String
+  doctor Doctor @relation(fields:[doctorId], references:[id])
+  heldAt DateTime
+  topic String?
+  durationMinutes Int?
+  status LectureStatus @default(DRAFT)
+  reviewedById String?
+  reviewedAt DateTime?
+  attendances Attendance[]
+  createdAt DateTime @default(now())
+}
+model Attendance {
+  id String @id @default(cuid())
+  lectureId String
+  lecture Lecture @relation(fields:[lectureId], references:[id], onDelete:Cascade)
+  studentId String
+  student Student @relation(fields:[studentId], references:[id], onDelete:Cascade)
+  status AttendanceStatus
+  recordedAt DateTime @default(now())
+  @@unique([lectureId, studentId])
+}
+model AuditLog {
+  id String @id @default(cuid())
+  actorId String?
+  actor User? @relation("ActorAudit", fields:[actorId], references:[id], onDelete:SetNull)
+  action String
+  entity String
+  entityId String?
+  metadata Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}

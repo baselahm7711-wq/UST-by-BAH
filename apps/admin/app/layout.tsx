@@ -1,0 +1,1 @@
+import './globals.css'; export const metadata={title:'UST by BAH – University Management System',description:'UST Marib University Management System'}; export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="ar" dir="rtl"><body>{children}</body></html>}
