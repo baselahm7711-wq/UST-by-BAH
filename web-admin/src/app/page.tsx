@@ -1,37 +1,15 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { INITIAL_UST_CONFIG, AcademicYearConfig } from '../data/cmhsStructure';
 
 type Lang = 'ar' | 'en';
 
-const INITIAL_ACADEMIC_YEAR = {
-  name: '2023-2024',
-  startDate: '',
-  endDate: '',
-  semesters: [
-    { id: 1, nameAr: 'الفصل الدراسي الأول', nameEn: 'First Semester', startDate: '', endDate: '' },
-    { id: 2, nameAr: 'الفصل الدراسي الثاني', nameEn: 'Second Semester', startDate: '', endDate: '' },
-  ],
-};
-
-const INITIAL_COLLEGE = {
-  code: 'CMHS',
-  nameAr: 'كلية الطب والعلوم الصحية',
-  nameEn: 'College of Medicine and Health Sciences',
-  departments: [
-    { code: 'MED', nameAr: 'الطب البشري', nameEn: 'Human Medicine' },
-    { code: 'PHARM', nameAr: 'الصيدلة', nameEn: 'Pharmacy' },
-    { code: 'MLS', nameAr: 'المختبرات الطبية', nameEn: 'Medical Laboratories' },
-    { code: 'NURS', nameAr: 'التمريض', nameEn: 'Nursing' },
-    { code: 'DENT', nameAr: 'طب وجراحة الأسنان', nameEn: 'Dental Medicine and Surgery' },
-    { code: 'HS', nameAr: 'العلوم الصحية', nameEn: 'Health Sciences' },
-  ],
-  levelsCount: 5,
-};
-
 export default function HomePage() {
   const [lang, setLang] = useState<Lang>('ar');
-  const [yearData, setYearData] = useState(INITIAL_ACADEMIC_YEAR);
+  const [config, setConfig] = useState<AcademicYearConfig>(INITIAL_UST_CONFIG);
+  const [selectedDeptCode, setSelectedDeptCode] = useState<string>(INITIAL_UST_CONFIG.departments[0].code);
+  const [selectedLevel, setSelectedLevel] = useState<number>(1);
   const [statusMsg, setStatusMsg] = useState('');
 
   const isAr = lang === 'ar';
@@ -42,6 +20,9 @@ export default function HomePage() {
   }, [lang, isAr]);
 
   const formatDate = (val: string) => (val ? val : isAr ? 'غير محدد' : 'Unset');
+
+  const activeDept =
+    config.departments.find((d) => d.code === selectedDeptCode) || config.departments[0];
 
   const handleSaveDates = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,12 +62,14 @@ export default function HomePage() {
         <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="text-lg font-bold text-[#0F2C59]">
-              {isAr ? `السنة الأكاديمية: ${yearData.name}` : `Academic Year: ${yearData.name}`}
+              {isAr
+                ? `السنة الأكاديمية: ${config.academicYear}`
+                : `Academic Year: ${config.academicYear}`}
             </h2>
             <span className="text-xs bg-teal-50 text-[#0F2C59] border border-teal-200 px-3 py-1 rounded-full">
               {isAr
-                ? `البداية: ${formatDate(yearData.startDate)} | النهاية: ${formatDate(yearData.endDate)}`
-                : `Start: ${formatDate(yearData.startDate)} | End: ${formatDate(yearData.endDate)}`}
+                ? `البداية: ${formatDate(config.startDate)} | النهاية: ${formatDate(config.endDate)}`
+                : `Start: ${formatDate(config.startDate)} | End: ${formatDate(config.endDate)}`}
             </span>
           </div>
 
@@ -97,8 +80,8 @@ export default function HomePage() {
               </label>
               <input
                 type="date"
-                value={yearData.startDate}
-                onChange={(e) => setYearData({ ...yearData, startDate: e.target.value })}
+                value={config.startDate}
+                onChange={(e) => setConfig({ ...config, startDate: e.target.value })}
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
               />
             </div>
@@ -108,8 +91,8 @@ export default function HomePage() {
               </label>
               <input
                 type="date"
-                value={yearData.endDate}
-                onChange={(e) => setYearData({ ...yearData, endDate: e.target.value })}
+                value={config.endDate}
+                onChange={(e) => setConfig({ ...config, endDate: e.target.value })}
                 className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
               />
             </div>
@@ -124,7 +107,7 @@ export default function HomePage() {
           </form>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {yearData.semesters.map((sem, idx) => (
+            {config.semesters.map((sem, idx) => (
               <div key={sem.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="font-bold text-[#0F2C59] text-sm">
                   {isAr ? sem.nameAr : sem.nameEn}
@@ -134,9 +117,9 @@ export default function HomePage() {
                     type="date"
                     value={sem.startDate}
                     onChange={(e) => {
-                      const next = [...yearData.semesters];
+                      const next = [...config.semesters];
                       next[idx] = { ...next[idx], startDate: e.target.value };
-                      setYearData({ ...yearData, semesters: next });
+                      setConfig({ ...config, semesters: next });
                     }}
                     className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"
                   />
@@ -144,9 +127,9 @@ export default function HomePage() {
                     type="date"
                     value={sem.endDate}
                     onChange={(e) => {
-                      const next = [...yearData.semesters];
+                      const next = [...config.semesters];
                       next[idx] = { ...next[idx], endDate: e.target.value };
-                      setYearData({ ...yearData, semesters: next });
+                      setConfig({ ...config, semesters: next });
                     }}
                     className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"
                   />
@@ -159,34 +142,69 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-[#0F2C59] mb-1">
-            {isAr ? INITIAL_COLLEGE.nameAr : INITIAL_COLLEGE.nameEn}
-          </h2>
-          <p className="text-xs text-slate-500 mb-4">
-            {isAr
-              ? '6 أقسام × 5 مستويات لكل قسم (بدون بيانات طلاب أو دكاترة أو مقررات افتراضية)'
-              : '6 Departments × 5 Levels per department (no pre-populated students, doctors, or courses)'}
-          </p>
+        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div>
+            <h2 className="text-lg font-bold text-[#0F2C59]">
+              {isAr ? config.collegeNameAr : config.collegeNameEn} ({config.collegeCode})
+            </h2>
+            <p className="text-xs text-slate-500">
+              {isAr
+                ? '6 أقسام × 5 مستويات لكل قسم — اختر قسماً ومستوى لاستعراض الهيكل'
+                : '6 Departments × 5 Levels per department — Select a department and level to inspect structure'}
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {INITIAL_COLLEGE.departments.map((dept) => (
-              <div key={dept.code} className="p-4 rounded-xl border border-slate-200 bg-slate-50">
-                <div className="font-bold text-[#0F2C59] text-sm mb-2">
-                  {isAr ? dept.nameAr : dept.nameEn} ({dept.code})
+            {config.departments.map((dept) => {
+              const isSelected = dept.code === activeDept.code;
+              return (
+                <div
+                  key={dept.code}
+                  onClick={() => setSelectedDeptCode(dept.code)}
+                  className={`p-4 rounded-xl border cursor-pointer transition ${
+                    isSelected
+                      ? 'border-[#00A896] bg-teal-50/40'
+                      : 'border-slate-200 bg-slate-50 hover:border-[#0F2C59]/50'
+                  }`}
+                >
+                  <div className="font-bold text-[#0F2C59] text-sm mb-2">
+                    {isAr ? dept.nameAr : dept.nameEn} ({dept.code})
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {dept.levels.map((lvl) => {
+                      const activeLvl = isSelected && selectedLevel === lvl;
+                      return (
+                        <button
+                          type="button"
+                          key={lvl}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedDeptCode(dept.code);
+                            setSelectedLevel(lvl);
+                          }}
+                          className={`text-xs px-2.5 py-1 rounded-md border ${
+                            activeLvl
+                              ? 'bg-[#0F2C59] text-white border-[#0F2C59] font-bold'
+                              : 'bg-white text-[#0F2C59] border-[#00A896]/50'
+                          }`}
+                        >
+                          {isAr ? `المستوى ${lvl}` : `Level ${lvl}`}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {Array.from({ length: INITIAL_COLLEGE.levelsCount }, (_, i) => i + 1).map((lvl) => (
-                    <span
-                      key={lvl}
-                      className="text-xs bg-white text-[#0F2C59] border border-[#00A896]/50 px-2.5 py-1 rounded-md"
-                    >
-                      {isAr ? `المستوى ${lvl}` : `Level ${lvl}`}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700">
+            <span className="font-bold text-[#0F2C59]">
+              {isAr ? 'النطاق المحدد حاليًا: ' : 'Currently Selected Scope: '}
+            </span>
+            {isAr
+              ? `${activeDept.nameAr} (${activeDept.code}) — المستوى ${selectedLevel} | السنة ${config.academicYear}`
+              : `${activeDept.nameEn} (${activeDept.code}) — Level ${selectedLevel} | Year ${config.academicYear}`}
           </div>
         </section>
       </main>
