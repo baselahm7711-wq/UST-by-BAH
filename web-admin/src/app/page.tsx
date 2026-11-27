@@ -15,6 +15,7 @@ import {
 
 type Lang = 'ar' | 'en';
 type EntryCategory = 'courses' | 'faculty' | 'students';
+type PendingAction = 'clear-scope' | 'reset-all' | null;
 
 const STORAGE_KEY = 'ust_by_bah_state_v1';
 
@@ -35,6 +36,7 @@ export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [scopeStore, setScopeStore] = useState<Record<string, ScopeEntries>>({});
   const [jsonTransfer, setJsonTransfer] = useState<string>('');
+  const [pendingAction, setPendingAction] = useState<PendingAction>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const isAr = lang === 'ar';
@@ -132,34 +134,35 @@ export default function HomePage() {
     });
   };
 
-  const handleClearCurrentScope = () => {
-    setScopeStore((prev) => {
-      const next = { ...prev };
-      delete next[scopeKey];
-      return next;
-    });
-    setStatusMsg(
-      isAr
-        ? 'تم مسح جميع العناصر في النطاق المحدد حالياً.'
-        : 'Cleared all entries in the currently selected scope.'
-    );
-  };
-
-  const handleResetAllLocalState = () => {
-    setConfig(INITIAL_UST_CONFIG);
-    setScopeStore({});
-    setSearchQuery('');
-    setJsonTransfer('');
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
+  const executeConfirmedAction = () => {
+    if (pendingAction === 'clear-scope') {
+      setScopeStore((prev) => {
+        const next = { ...prev };
+        delete next[scopeKey];
+        return next;
+      });
+      setStatusMsg(
+        isAr
+          ? 'تم مسح جميع العناصر في النطاق المحدد حالياً.'
+          : 'Cleared all entries in the currently selected scope.'
+      );
+    } else if (pendingAction === 'reset-all') {
+      setConfig(INITIAL_UST_CONFIG);
+      setScopeStore({});
+      setSearchQuery('');
+      setJsonTransfer('');
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      setStatusMsg(
+        isAr
+          ? 'تمت إعادة ضبط الحالة المحلية بالكامل.'
+          : 'Reset all local state completely.'
+      );
     }
-    setStatusMsg(
-      isAr
-        ? 'تمت إعادة ضبط الحالة المحلية بالكامل.'
-        : 'Reset all local state completely.'
-    );
+    setPendingAction(null);
   };
 
   const handleExportJson = () => {
@@ -239,6 +242,36 @@ export default function HomePage() {
         {statusMsg && (
           <div className="bg-teal-50 border border-[#00A896] text-[#0F2C59] px-4 py-3 rounded-xl text-sm font-semibold">
             {statusMsg}
+          </div>
+        )}
+
+        {pendingAction && (
+          <div className="bg-rose-50 border border-rose-300 text-rose-950 px-4 py-3.5 rounded-xl flex flex-wrap items-center justify-between gap-3 text-sm">
+            <span className="font-semibold">
+              {pendingAction === 'clear-scope'
+                ? isAr
+                  ? `تأكيد مسح جميع العناصر في النطاق: ${activeDept.code} — المستوى ${selectedLevel} — الفصل ${selectedSemesterId}؟`
+                  : `Confirm clearing all entries in scope: ${activeDept.code} — Level ${selectedLevel} — Semester ${selectedSemesterId}?`
+                : isAr
+                  ? 'تأكيد إعادة ضبط الحالة المحلية ومسح جميع البيانات المحفوظة في المتصفح؟'
+                  : 'Confirm resetting local state and clearing all saved browser data?'}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={executeConfirmedAction}
+                className="bg-rose-700 hover:bg-rose-800 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold"
+              >
+                {isAr ? 'تأكيد التنفيذ' : 'Confirm'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingAction(null)}
+                className="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-3.5 py-1.5 rounded-lg text-xs font-bold"
+              >
+                {isAr ? 'إلغاء' : 'Cancel'}
+              </button>
+            </div>
           </div>
         )}
 
@@ -369,14 +402,14 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={handleClearCurrentScope}
+                onClick={() => setPendingAction('clear-scope')}
                 className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"
               >
                 {isAr ? 'مسح النطاق الحالي' : 'Clear Current Scope'}
               </button>
               <button
                 type="button"
-                onClick={handleResetAllLocalState}
+                onClick={() => setPendingAction('reset-all')}
                 className="bg-rose-700 hover:bg-rose-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"
               >
                 {isAr ? 'إعادة ضبط الحالة المحلية' : 'Reset Local State'}
