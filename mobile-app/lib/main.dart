@@ -74,6 +74,34 @@ class _UstByBahAppState extends State<UstByBahApp> {
     return const [];
   }
 
+  Widget _buildEntrySection(String title, List<String> items) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '$title (${items.length})',
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: navy),
+          ),
+          const SizedBox(height: 4),
+          if (items.isEmpty)
+            Text(
+              isArabic ? 'لا توجد عناصر في هذا النطاق.' : 'No entries in this scope.',
+              style: const TextStyle(fontSize: 12, color: Colors.black54),
+            )
+          else
+            ...items.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text('• $item', style: const TextStyle(fontSize: 13)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final courses = _entriesFor('courses');
@@ -223,11 +251,10 @@ class _UstByBahAppState extends State<UstByBahApp> {
                           : 'Scope Data ($selectedDept - Level $selectedLevel - Sem $selectedSemester)',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: navy),
                     ),
-                    const SizedBox(height: 8),
-                    Text(isArabic ? 'المقررات: ${courses.length}' : 'Courses: ${courses.length}'),
-                    Text(isArabic ? 'أعضاء هيئة التدريس: ${faculty.length}' : 'Faculty: ${faculty.length}'),
-                    Text(isArabic ? 'الطلاب: ${students.length}' : 'Students: ${students.length}'),
-                    const SizedBox(height: 12),
+                    _buildEntrySection(isArabic ? 'المقررات' : 'Courses', courses),
+                    _buildEntrySection(isArabic ? 'أعضاء هيئة التدريس' : 'Faculty', faculty),
+                    _buildEntrySection(isArabic ? 'الطلاب' : 'Students', students),
+                    const SizedBox(height: 14),
                     TextField(
                       controller: jsonController,
                       maxLines: 4,
