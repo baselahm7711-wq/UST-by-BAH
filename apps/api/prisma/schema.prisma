@@ -6,9 +6,23 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
-enum UserStatus {\n  ACTIVE\n  DISABLED\n}
-enum AttendanceStatus {\n  PRESENT\n  ABSENT\n  LATE\n  EXCUSED\n}
-enum LectureStatus {\n  DRAFT\n  SUBMITTED\n  REVIEWED\n  APPROVED\n  REJECTED\n}
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+enum LectureStatus {
+  DRAFT
+  SUBMITTED
+  REVIEWED
+  APPROVED
+  REJECTED
+}
 model User {
   id           String @id @default(cuid())
   email        String @unique
