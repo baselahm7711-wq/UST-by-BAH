@@ -4,12 +4,29 @@ import React, { useEffect, useState } from 'react';
 import { INITIAL_UST_CONFIG, AcademicYearConfig } from '../data/cmhsStructure';
 
 type Lang = 'ar' | 'en';
+type EntryCategory = 'courses' | 'faculty' | 'students';
+
+interface ScopeEntries {
+  courses: string[];
+  faculty: string[];
+  students: string[];
+}
+
+const EMPTY_SCOPE: ScopeEntries = {
+  courses: [],
+  faculty: [],
+  students: [],
+};
 
 export default function HomePage() {
   const [lang, setLang] = useState<Lang>('ar');
   const [config, setConfig] = useState<AcademicYearConfig>(INITIAL_UST_CONFIG);
   const [selectedDeptCode, setSelectedDeptCode] = useState<string>(INITIAL_UST_CONFIG.departments[0].code);
   const [selectedLevel, setSelectedLevel] = useState<number>(1);
+  const [selectedSemesterId, setSelectedSemesterId] = useState<number>(1);
+  const [category, setCategory] = useState<EntryCategory>('courses');
+  const [entryInput, setEntryInput] = useState<string>('');
+  const [scopeStore, setScopeStore] = useState<Record<string, ScopeEntries>>({});
   const [statusMsg, setStatusMsg] = useState('');
 
   const isAr = lang === 'ar';
@@ -24,6 +41,9 @@ export default function HomePage() {
   const activeDept =
     config.departments.find((d) => d.code === selectedDeptCode) || config.departments[0];
 
+  const scopeKey = `${config.academicYear}__S${selectedSemesterId}__${activeDept.code}__L${selectedLevel}`;
+  const currentScope: ScopeEntries = scopeStore[scopeKey] || EMPTY_SCOPE;
+
   const handleSaveDates = (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMsg(
@@ -31,6 +51,49 @@ export default function HomePage() {
         ? 'تم تحديث تواريخ السنة الأكاديمية والفصول في الجلسة الحالية.'
         : 'Academic year and semester dates updated in current session.'
     );
+  };
+
+  const handleAddEntry = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = entryInput.trim();
+    if (!trimmed) return;
+
+    setScopeStore((prev) => {
+      const existing = prev[scopeKey] || EMPTY_SCOPE;
+      return {
+        ...prev,
+        [scopeKey]: {
+          ...existing,
+          [category]: [...existing[category], trimmed],
+        },
+      };
+    });
+
+    setEntryInput('');
+    setStatusMsg(
+      isAr
+        ? 'تمت إضافة العنصر إلى النطاق المحدد في الجلسة الحالية.'
+        : 'Entry added to the selected scope in current session.'
+    );
+  };
+
+  const handleRemoveEntry = (cat: EntryCategory, index: number) => {
+    setScopeStore((prev) => {
+      const existing = prev[scopeKey] || EMPTY_SCOPE;
+      return {
+        ...prev,
+        [scopeKey]: {
+          ...existing,
+          [cat]: existing[cat].filter((_, idx) => idx !== index),
+        },
+      };
+    });
+  };
+
+  const categoryLabel = (cat: EntryCategory) => {
+    if (cat === 'courses') return isAr ? 'المقررات' : 'Courses';
+    if (cat === 'faculty') return isAr ? 'أعضاء هيئة التدريس' : 'Faculty';
+    return isAr ? 'الطلاب' : 'Students';
   };
 
   return (
@@ -108,7 +171,15 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {config.semesters.map((sem, idx) => (
-              <div key={sem.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div
+                key={sem.id}
+                onClick={() => setSelectedSemesterId(sem.id)}
+                className={`p-4 rounded-xl border cursor-pointer space-y-3 transition ${
+                  selectedSemesterId === sem.id
+                    ? 'bg-teal-50/40 border-[#00A896]'
+                    : 'bg-slate-50 border-slate-200'
+                }`}
+              >
                 <div className="font-bold text-[#0F2C59] text-sm">
                   {isAr ? sem.nameAr : sem.nameEn}
                 </div>
@@ -149,8 +220,8 @@ export default function HomePage() {
             </h2>
             <p className="text-xs text-slate-500">
               {isAr
-                ? '6 أقسام × 5 مستويات لكل قسم — اختر قسماً ومستوى لاستعراض الهيكل'
-                : '6 Departments × 5 Levels per department — Select a department and level to inspect structure'}
+                ? '6 أقسام × 5 مستويات لكل قسم — اختر قسماً ومستوى لاستعراض الهيكل وإدخال البيانات'
+                : '6 Departments × 5 Levels per department — Select a department and level to manage scope data'}
             </p>
           </div>
 
@@ -203,8 +274,70 @@ export default function HomePage() {
               {isAr ? 'النطاق المحدد حاليًا: ' : 'Currently Selected Scope: '}
             </span>
             {isAr
-              ? `${activeDept.nameAr} (${activeDept.code}) — المستوى ${selectedLevel} | السنة ${config.academicYear}`
-              : `${activeDept.nameEn} (${activeDept.code}) — Level ${selectedLevel} | Year ${config.academicYear}`}
+              ? `${activeDept.nameAr} (${activeDept.code}) — المستوى ${selectedLevel} — الفصل ${selectedSemesterId} | السنة ${config.academicYear}`
+              : `${activeDept.nameEn} (${activeDept.code}) — Level ${selectedLevel} — Semester ${selectedSemesterId} | Year ${config.academicYear}`}
+          </div>
+
+          <form onSubmit={handleAddEntry} className="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2">
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value as EntryCategory)}
+              className="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+            >
+              <option value="courses">{categoryLabel('courses')}</option>
+              <option value="faculty">{categoryLabel('faculty')}</option>
+              <option value="students">{categoryLabel('students')}</option>
+            </select>
+            <input
+              type="text"
+              value={entryInput}
+              onChange={(e) => setEntryInput(e.target.value)}
+              placeholder={
+                isAr
+                  ? 'أدخل اسم المقرر أو الدكتور أو الطالب...'
+                  : 'Enter course, faculty member, or student name...'
+              }
+              className="md:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm"
+            />
+            <button
+              type="submit"
+              className="bg-[#00A896] hover:bg-[#0F2C59] text-white font-bold py-2 px-4 rounded-lg text-sm transition"
+            >
+              {isAr ? 'إضافة للنطاق' : 'Add to Scope'}
+            </button>
+          </form>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            {(['courses', 'faculty', 'students'] as EntryCategory[]).map((cat) => (
+              <div key={cat} className="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                <div className="font-bold text-[#0F2C59] text-sm mb-2">
+                  {categoryLabel(cat)} ({currentScope[cat].length})
+                </div>
+                {currentScope[cat].length === 0 ? (
+                  <p className="text-xs text-slate-400">
+                    {isAr ? 'لا توجد عناصر مضافة بعد.' : 'No entries added yet.'}
+                  </p>
+                ) : (
+                  <ul className="space-y-1.5 text-xs">
+                    {currentScope[cat].map((item, idx) => (
+                      <li
+                        key={`${cat}-${idx}`}
+                        className="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"
+                      >
+                        <span className="text-slate-800">{item}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveEntry(cat, idx)}
+                          className="text-red-600 font-bold px-1.5"
+                        >
+                          ×
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
           </div>
         </section>
       </main>
