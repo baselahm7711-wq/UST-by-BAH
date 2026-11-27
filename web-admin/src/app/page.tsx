@@ -2,20 +2,19 @@
 
 import React, { useEffect, useState } from 'react';
 import { INITIAL_UST_CONFIG, AcademicYearConfig } from '../data/cmhsStructure';
+import {
+  ScopeEntries,
+  PersistedState,
+  exportAsJson,
+  exportAsCsv,
+  exportAsExcel,
+  exportAsWord,
+  exportAsPdf,
+  importFromUploadedFile,
+} from '../utils/fileIO';
 
 type Lang = 'ar' | 'en';
 type EntryCategory = 'courses' | 'faculty' | 'students';
-
-interface ScopeEntries {
-  courses: string[];
-  faculty: string[];
-  students: string[];
-}
-
-interface PersistedState {
-  config: AcademicYearConfig;
-  scopeStore: Record<string, ScopeEntries>;
-}
 
 const STORAGE_KEY = 'ust_by_bah_state_v1';
 
@@ -72,6 +71,8 @@ export default function HomePage() {
 
   const scopeKey = `${config.academicYear}__S${selectedSemesterId}__${activeDept.code}__L${selectedLevel}`;
   const currentScope: ScopeEntries = scopeStore[scopeKey] || EMPTY_SCOPE;
+  const fullState: PersistedState = { config, scopeStore };
+  const exportBaseName = `ust-by-bah-${config.academicYear}`;
 
   const handleSaveDates = (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,13 +121,9 @@ export default function HomePage() {
   };
 
   const handleExportJson = () => {
-    const payload: PersistedState = { config, scopeStore };
-    setJsonTransfer(JSON.stringify(payload, null, 2));
-    setStatusMsg(
-      isAr
-        ? 'تم توليد نسخة JSON للبيانات الحالية.'
-        : 'JSON snapshot generated from current state.'
-    );
+    setJsonTransfer(JSON.stringify(fullState, null, 2));
+    exportAsJson(fullState, exportBaseName);
+    setStatusMsg(isAr ? 'تم تصدير ملف JSON.' : 'JSON file exported.');
   };
 
   const handleImportJson = () => {
@@ -148,299 +145,26 @@ export default function HomePage() {
     }
   };
 
-  const categoryLabel = (cat: EntryCategory) => {
-    if (cat === 'courses') return isAr ? 'المقررات' : 'Courses';
-    if (cat === 'faculty') return isAr ? 'أعضاء هيئة التدريس' : 'Faculty';
-    return isAr ? 'الطلاب' : 'Students';
-  };
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <header className="bg-[#0F2C59] text-white px-6 py-4 border-b-4 border-[#00A896] flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-wide">UST by BAH</h1>
-          <p className="text-xs text-teal-200">
-            {isAr
-              ? 'جامعة العلوم والتكنولوجيا UST – فرع مأرب، اليمن'
-              : 'University of Science & Technology UST – Marib Branch, Yemen'}
-          </p>
-        </div>
-        <button
-          onClick={() => setLang(isAr ? 'en' : 'ar')}
-          className="bg-[#00A896] hover:opacity-95 text-white px-4 py-2 rounded-lg text-xs font-bold"
-        >
-          {isAr ? 'English (LTR)' : 'العربية (RTL)'}
-        </button>
-      </header>
-
-      <main className="flex-1 max-w-6xl w-full mx-auto p-6 space-y-6">
-        {statusMsg && (
-          <div className="bg-teal-50 border border-[#00A896] text-[#0F2C59] px-4 py-3 rounded-xl text-sm font-semibold">
-            {statusMsg}
-          </div>
-        )}
-
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h2 className="text-lg font-bold text-[#0F2C59]">
-              {isAr
-                ? `السنة الأكاديمية: ${config.academicYear}`
-                : `Academic Year: ${config.academicYear}`}
-            </h2>
-            <span className="text-xs bg-teal-50 text-[#0F2C59] border border-teal-200 px-3 py-1 rounded-full">
-              {isAr
-                ? `البداية: ${formatDate(config.startDate)} \vert{} النهاية: ${formatDate(config.endDate)}`
-                : `Start: ${formatDate(config.startDate)} \vert{} End:${formatDate(config.endDate)}`}
-            </span>
-          </div>
-
-          <form onSubmit={handleSaveDates} className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                {isAr ? 'تاريخ بداية السنة (اختياري)' : 'Year Start Date (Optional)'}
-              </label>
-              <input
-                type="date"
-                value={config.startDate}
-                onChange={(e) => setConfig({ ...config, startDate: e.target.value })}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">
-                {isAr ? 'تاريخ نهاية السنة (اختياري)' : 'Year End Date (Optional)'}
-              </label>
-              <input
-                type="date"
-                value={config.endDate}
-                onChange={(e) => setConfig({ ...config, endDate: e.target.value })}
-                className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
-              />
-            </div>
-            <div className="flex items-end">
-              <button
-                type="submit"
-                className="w-full bg-[#0F2C59] hover:bg-[#00A896] text-white font-bold py-2.5 px-4 rounded-lg text-sm transition"
-              >
-                {isAr ? 'حفظ التواريخ' : 'Save Dates'}
-              </button>
-            </div>
-          </form>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {config.semesters.map((sem, idx) => (
-              <div
-                key={sem.id}
-                onClick={() => setSelectedSemesterId(sem.id)}
-                className={`p-4 rounded-xl border cursor-pointer space-y-3 transition ${
-                  selectedSemesterId === sem.id
-                    ? 'bg-teal-50/40 border-[#00A896]'
-                    : 'bg-slate-50 border-slate-200'
-                }`}
-              >
-                <div className="font-bold text-[#0F2C59] text-sm">
-                  {isAr ? sem.nameAr : sem.nameEn}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="date"
-                    value={sem.startDate}
-                    onChange={(e) => {
-                      const next = [...config.semesters];
-                      next[idx] = { ...next[idx], startDate: e.target.value };
-                      setConfig({ ...config, semesters: next });
-                    }}
-                    className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"
-                  />
-                  <input
-                    type="date"
-                    value={sem.endDate}
-                    onChange={(e) => {
-                      const next = [...config.semesters];
-                      next[idx] = { ...next[idx], endDate: e.target.value };
-                      setConfig({ ...config, semesters: next });
-                    }}
-                    className="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"
-                  />
-                </div>
-                <p className="text-xs text-slate-500">
-                  {formatDate(sem.startDate)} → {formatDate(sem.endDate)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <div>
-            <h2 className="text-lg font-bold text-[#0F2C59]">
-              {isAr ? config.collegeNameAr : config.collegeNameEn} ({config.collegeCode})
-            </h2>
-            <p className="text-xs text-slate-500">
-              {isAr
-                ? '6 أقسام × 5 مستويات لكل قسم — اختر قسماً ومستوى لاستعراض الهيكل وإدخال البيانات'
-                : '6 Departments × 5 Levels per department — Select a department and level to manage scope data'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {config.departments.map((dept) => {
-              const isSelected = dept.code === activeDept.code;
-              return (
-                <div
-                  key={dept.code}
-                  onClick={() => setSelectedDeptCode(dept.code)}
-                  className={`p-4 rounded
-
-
-cd ~/UST-by-BAH/web-admin && cat << 'EOF' > src/app/page.tsx
-'use client';
-
-import React, { useEffect, useState } from 'react';
-import { INITIAL_UST_CONFIG, AcademicYearConfig } from '../data/cmhsStructure';
-
-type Lang = 'ar' | 'en';
-type EntryCategory = 'courses' | 'faculty' | 'students';
-
-interface ScopeEntries {
-  courses: string[];
-  faculty: string[];
-  students: string[];
-}
-
-interface PersistedState {
-  config: AcademicYearConfig;
-  scopeStore: Record<string, ScopeEntries>;
-}
-
-const STORAGE_KEY = 'ust_by_bah_state_v1';
-
-const EMPTY_SCOPE: ScopeEntries = {
-  courses: [],
-  faculty: [],
-  students: [],
-};
-
-export default function HomePage() {
-  const [lang, setLang] = useState<Lang>('ar');
-  const [config, setConfig] = useState<AcademicYearConfig>(INITIAL_UST_CONFIG);
-  const [selectedDeptCode, setSelectedDeptCode] = useState<string>(INITIAL_UST_CONFIG.departments[0].code);
-  const [selectedLevel, setSelectedLevel] = useState<number>(1);
-  const [selectedSemesterId, setSelectedSemesterId] = useState<number>(1);
-  const [category, setCategory] = useState<EntryCategory>('courses');
-  const [entryInput, setEntryInput] = useState<string>('');
-  const [scopeStore, setScopeStore] = useState<Record<string, ScopeEntries>>({});
-  const [jsonTransfer, setJsonTransfer] = useState<string>('');
-  const [statusMsg, setStatusMsg] = useState('');
-
-  const isAr = lang === 'ar';
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
-  }, [lang, isAr]);
-
-  useEffect(() => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as PersistedState;
-      if (parsed.config) setConfig(parsed.config);
-      if (parsed.scopeStore) setScopeStore(parsed.scopeStore);
-    } catch {
-      // Ignore malformed storage data
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      const payload: PersistedState = { config, scopeStore };
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [config, scopeStore]);
-
-  const formatDate = (val: string) => (val ? val : isAr ? 'غير محدد' : 'Unset');
-
-  const activeDept =
-    config.departments.find((d) => d.code === selectedDeptCode) || config.departments[0];
-
-  const scopeKey = `${config.academicYear}__S${selectedSemesterId}__${activeDept.code}__L${selectedLevel}`;
-  const currentScope: ScopeEntries = scopeStore[scopeKey] || EMPTY_SCOPE;
-
-  const handleSaveDates = (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatusMsg(
-      isAr
-        ? 'تم حفظ تواريخ السنة الأكاديمية والفصول محلياً.'
-        : 'Academic year and semester dates saved locally.'
-    );
-  };
-
-  const handleAddEntry = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = entryInput.trim();
-    if (!trimmed) return;
-
-    setScopeStore((prev) => {
-      const existing = prev[scopeKey] || EMPTY_SCOPE;
-      return {
-        ...prev,
-        [scopeKey]: {
-          ...existing,
-          [category]: [...existing[category], trimmed],
-        },
-      };
-    });
-
-    setEntryInput('');
-    setStatusMsg(
-      isAr
-        ? 'تمت إضافة العنصر وحفظه محلياً في المتصفح.'
-        : 'Entry added and saved locally in browser storage.'
-    );
-  };
-
-  const handleRemoveEntry = (cat: EntryCategory, index: number) => {
-    setScopeStore((prev) => {
-      const existing = prev[scopeKey] || EMPTY_SCOPE;
-      return {
-        ...prev,
-        [scopeKey]: {
-          ...existing,
-          [cat]: existing[cat].filter((_, idx) => idx !== index),
-        },
-      };
-    });
-  };
-
-  const handleExportJson = () => {
-    const payload: PersistedState = { config, scopeStore };
-    setJsonTransfer(JSON.stringify(payload, null, 2));
-    setStatusMsg(
-      isAr
-        ? 'تم توليد نسخة JSON للبيانات الحالية.'
-        : 'JSON snapshot generated from current state.'
-    );
-  };
-
-  const handleImportJson = () => {
-    try {
-      const parsed = JSON.parse(jsonTransfer) as PersistedState;
-      if (parsed.config) setConfig(parsed.config);
-      if (parsed.scopeStore) setScopeStore(parsed.scopeStore);
+      const imported = await importFromUploadedFile(file, fullState, scopeKey);
+      setConfig(imported.config);
+      setScopeStore(imported.scopeStore);
       setStatusMsg(
         isAr
-          ? 'تم استيراد بيانات JSON وتحديث النظام بنجاح.'
-          : 'JSON data imported and state updated successfully.'
+          ? `تم استيراد الملف (${file.name}) بنجاح.`
+          : `Imported file (${file.name}) successfully.`
       );
     } catch {
       setStatusMsg(
         isAr
-          ? 'صيغة JSON غير صالحة، يرجى التحقق من النص.'
-          : 'Invalid JSON format, please check your input.'
+          ? `تعذر قراءة الملف (${file.name}).`
+          : `Failed to read file (${file.name}).`
       );
+    } finally {
+      e.target.value = '';
     }
   };
 
@@ -695,39 +419,97 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-base font-bold text-[#0F2C59]">
-              {isAr ? 'نسخ احتياطي واستيراد JSON' : 'JSON Backup & Restore'}
+              {isAr ? 'استيراد وتصدير الملفات (JSON, CSV, Excel, Word, PDF)' : 'Import & Export Files (JSON, CSV, Excel, Word, PDF)'}
             </h2>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={handleExportJson}
-                className="bg-[#0F2C59] text-white px-3 py-1.5 rounded-lg text-xs font-bold"
-              >
-                {isAr ? 'تصدير JSON' : 'Export JSON'}
-              </button>
+            <label className="cursor-pointer bg-[#00A896] hover:bg-[#0F2C59] text-white px-4 py-2 rounded-lg text-xs font-bold transition">
+              {isAr ? 'استيراد ملف من الجهاز' : 'Import File from Device'}
+              <input
+                type="file"
+                accept=".json,.csv,.xls,.xlsx,.doc,.docx,.txt,.html"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleExportJson}
+              className="bg-[#0F2C59] text-white px-3.5 py-2 rounded-lg text-xs font-bold"
+            >
+              {isAr ? 'تصدير JSON' : 'Export JSON'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                exportAsCsv(fullState, exportBaseName);
+                setStatusMsg(isAr ? 'تم تصدير ملف CSV.' : 'CSV file exported.');
+              }}
+              className="bg-[#0F2C59] text-white px-3.5 py-2 rounded-lg text-xs font-bold"
+            >
+              {isAr ? 'تصدير CSV' : 'Export CSV'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                exportAsExcel(fullState, exportBaseName);
+                setStatusMsg(isAr ? 'تم تصدير ملف Excel (.xls).' : 'Excel (.xls) file exported.');
+              }}
+              className="bg-[#0F2C59] text-white px-3.5 py-2 rounded-lg text-xs font-bold"
+            >
+              {isAr ? 'تصدير Excel' : 'Export Excel'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                exportAsWord(fullState, exportBaseName);
+                setStatusMsg(isAr ? 'تم تصدير ملف Word (.doc).' : 'Word (.doc) file exported.');
+              }}
+              className="bg-[#0F2C59] text-white px-3.5 py-2 rounded-lg text-xs font-bold"
+            >
+              {isAr ? 'تصدير Word' : 'Export Word'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                exportAsPdf(fullState);
+                setStatusMsg(isAr ? 'تم فتح نافذة تصدير/طباعة PDF.' : 'PDF export/print dialog opened.');
+              }}
+              className="bg-[#00A896] text-white px-3.5 py-2 rounded-lg text-xs font-bold"
+            >
+              {isAr ? 'تصدير PDF' : 'Export PDF'}
+            </button>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-600">
+                {isAr ? 'استيراد / لصق JSON المباشر' : 'Direct JSON Paste / Import'}
+              </span>
               <button
                 type="button"
                 onClick={handleImportJson}
-                className="bg-[#00A896] text-white px-3 py-1.5 rounded-lg text-xs font-bold"
+                className="bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-bold"
               >
-                {isAr ? 'استيراد JSON' : 'Import JSON'}
+                {isAr ? 'تطبيق نص JSON' : 'Apply JSON Text'}
               </button>
             </div>
+            <textarea
+              rows={4}
+              value={jsonTransfer}
+              onChange={(e) => setJsonTransfer(e.target.value)}
+              placeholder={
+                isAr
+                  ? 'الصق نص JSON هنا لاستيراده مباشرة...'
+                  : 'Paste JSON text here to import directly...'
+              }
+              className="w-full border border-slate-300 rounded-lg p-3 text-xs font-mono"
+            />
           </div>
-          <textarea
-            rows={5}
-            value={jsonTransfer}
-            onChange={(e) => setJsonTransfer(e.target.value)}
-            placeholder={
-              isAr
-                ? 'اضغط "تصدير JSON" لعرض البيانات الحالية أو الصق نص JSON هنا لاستيراده...'
-                : 'Click "Export JSON" to view current state or paste JSON here to import...'
-            }
-            className="w-full border border-slate-300 rounded-lg p-3 text-xs font-mono"
-          />
         </section>
       </main>
     </div>
