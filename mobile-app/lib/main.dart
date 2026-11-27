@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -13,6 +14,12 @@ class UstByBahApp extends StatefulWidget {
 
 class _UstByBahAppState extends State<UstByBahApp> {
   bool isArabic = true;
+  String selectedDept = 'MED';
+  int selectedLevel = 1;
+  int selectedSemester = 1;
+  Map<String, dynamic> scopeStore = {};
+  String statusMessage = '';
+  final TextEditingController jsonController = TextEditingController();
 
   static const Color navy = Color(0xFF0F2C59);
   static const Color teal = Color(0xFF00A896);
@@ -27,7 +34,52 @@ class _UstByBahAppState extends State<UstByBahApp> {
   ];
 
   @override
+  void dispose() {
+    jsonController.dispose();
+    super.dispose();
+  }
+
+  void _importJson() {
+    try {
+      final decoded = jsonDecode(jsonController.text);
+      if (decoded is Map<String, dynamic> && decoded['scopeStore'] is Map<String, dynamic>) {
+        setState(() {
+          scopeStore = decoded['scopeStore'] as Map<String, dynamic>;
+          statusMessage = isArabic
+              ? 'تم استيراد بيانات JSON وتحديث النطاقات بنجاح.'
+              : 'JSON imported and scopes updated successfully.';
+        });
+      } else {
+        setState(() {
+          statusMessage = isArabic
+              ? 'لم يتم العثور على حقل scopeStore في JSON.'
+              : 'Missing scopeStore field in JSON.';
+        });
+      }
+    } catch (_) {
+      setState(() {
+        statusMessage = isArabic
+            ? 'صيغة JSON غير صالحة.'
+            : 'Invalid JSON format.';
+      });
+    }
+  }
+
+  List<String> _entriesFor(String keyName) {
+    final scopeKey = '2023-2024__S${selectedSemester}__${selectedDept}__L$selectedLevel';
+    final rawScope = scopeStore[scopeKey];
+    if (rawScope is Map<String, dynamic> && rawScope[keyName] is List) {
+      return (rawScope[keyName] as List).map((e) => e.toString()).toList();
+    }
+    return const [];
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final courses = _entriesFor('courses');
+    final faculty = _entriesFor('faculty');
+    final students = _entriesFor('students');
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'UST by BAH',
@@ -74,6 +126,17 @@ class _UstByBahAppState extends State<UstByBahApp> {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (statusMessage.isNotEmpty)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDFA),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: teal),
+                ),
+                child: Text(statusMessage, style: const TextStyle(color: navy, fontWeight: FontWeight.w600)),
+              ),
             Card(
               color: Colors.white,
               child: Padding(
@@ -85,46 +148,103 @@ class _UstByBahAppState extends State<UstByBahApp> {
                       isArabic ? 'السنة الأكاديمية: 2023-2024' : 'Academic Year: 2023-2024',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: navy),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      isArabic
-                          ? 'كلية الطب والعلوم الصحية (CMHS) — 6 أقسام × 5 مستويات'
-                          : 'College of Medicine and Health Sciences (CMHS) — 6 Depts × 5 Levels',
-                      style: const TextStyle(fontSize: 13, color: Colors.black87),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [1, 2].map((sem) {
+                        final active = selectedSemester == sem;
+                        return ChoiceChip(
+                          label: Text(
+                            isArabic
+                                ? (sem == 1 ? 'الفصل الدراسي الأول' : 'الفصل الدراسي الثاني')
+                                : (sem == 1 ? 'First Semester' : 'Second Semester'),
+                          ),
+                          selected: active,
+                          onSelected: (_) => setState(() => selectedSemester = sem),
+                        );
+                      }).toList(),
                     ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 12),
-            ...departments.map(
-              (dept) => Card(
+            ...departments.map((dept) {
+              final code = dept['code']!;
+              final isSelectedDept = selectedDept == code;
+              return Card(
                 color: Colors.white,
                 margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: isSelectedDept ? teal : Colors.black12),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${isArabic ? dept['ar'] : dept['en']} (${dept['code']})',
+                        '${isArabic ? dept['ar'] : dept['en']} ($code)',
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: navy),
                       ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 6,
                         runSpacing: 6,
-                        children: List.generate(
-                          5,
-                          (i) => Chip(
-                            label: Text(isArabic ? 'المستوى ${i + 1}' : 'Level ${i + 1}'),
-                            backgroundColor: const Color(0xFFF0FDFA),
-                            side: const BorderSide(color: teal),
-                          ),
-                        ),
+                        children: List.generate(5, (i) {
+                          final lvl = i + 1;
+                          final active = isSelectedDept && selectedLevel == lvl;
+                          return ChoiceChip(
+                            label: Text(isArabic ? 'المستوى $lvl' : 'Level $lvl'),
+                            selected: active,
+                            onSelected: (_) => setState(() {
+                              selectedDept = code;
+                              selectedLevel = lvl;
+                            }),
+                          );
+                        }),
                       ),
                     ],
                   ),
+                ),
+              );
+            }),
+            Card(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isArabic
+                          ? 'بيانات النطاق ($selectedDept - المستوى $selectedLevel - الفصل $selectedSemester)'
+                          : 'Scope Data ($selectedDept - Level $selectedLevel - Sem $selectedSemester)',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: navy),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(isArabic ? 'المقررات: ${courses.length}' : 'Courses: ${courses.length}'),
+                    Text(isArabic ? 'أعضاء هيئة التدريس: ${faculty.length}' : 'Faculty: ${faculty.length}'),
+                    Text(isArabic ? 'الطلاب: ${students.length}' : 'Students: ${students.length}'),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: jsonController,
+                      maxLines: 4,
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: isArabic
+                            ? 'الصق JSON المصدر من لوحة التحكم هنا...'
+                            : 'Paste JSON exported from web-admin here...',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ElevatedButton(
+                      onPressed: _importJson,
+                      style: ElevatedButton.styleFrom(backgroundColor: teal, foregroundColor: Colors.white),
+                      child: Text(isArabic ? 'استيراد JSON' : 'Import JSON'),
+                    ),
+                  ],
                 ),
               ),
             ),
