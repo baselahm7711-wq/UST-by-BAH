@@ -17,9 +17,11 @@ class _UstByBahAppState extends State<UstByBahApp> {
   String selectedDept = 'MED';
   int selectedLevel = 1;
   int selectedSemester = 1;
+  String searchQuery = '';
   Map<String, dynamic> scopeStore = {};
   String statusMessage = '';
   final TextEditingController jsonController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
 
   static const Color navy = Color(0xFF0F2C59);
   static const Color teal = Color(0xFF00A896);
@@ -36,6 +38,7 @@ class _UstByBahAppState extends State<UstByBahApp> {
   @override
   void dispose() {
     jsonController.dispose();
+    searchController.dispose();
     super.dispose();
   }
 
@@ -68,10 +71,13 @@ class _UstByBahAppState extends State<UstByBahApp> {
   List<String> _entriesFor(String keyName) {
     final scopeKey = '2023-2024__S${selectedSemester}__${selectedDept}__L$selectedLevel';
     final rawScope = scopeStore[scopeKey];
+    List<String> items = const [];
     if (rawScope is Map<String, dynamic> && rawScope[keyName] is List) {
-      return (rawScope[keyName] as List).map((e) => e.toString()).toList();
+      items = (rawScope[keyName] as List).map((e) => e.toString()).toList();
     }
-    return const [];
+    final q = searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return items;
+    return items.where((item) => item.toLowerCase().contains(q)).toList();
   }
 
   Widget _buildEntrySection(String title, List<String> items) {
@@ -87,7 +93,9 @@ class _UstByBahAppState extends State<UstByBahApp> {
           const SizedBox(height: 4),
           if (items.isEmpty)
             Text(
-              isArabic ? 'لا توجد عناصر في هذا النطاق.' : 'No entries in this scope.',
+              searchQuery.trim().isNotEmpty
+                  ? (isArabic ? 'لا توجد نتائج مطابقة للبحث.' : 'No matching entries found.')
+                  : (isArabic ? 'لا توجد عناصر في هذا النطاق.' : 'No entries in this scope.'),
               style: const TextStyle(fontSize: 12, color: Colors.black54),
             )
           else
@@ -250,6 +258,26 @@ class _UstByBahAppState extends State<UstByBahApp> {
                           ? 'بيانات النطاق ($selectedDept - المستوى $selectedLevel - الفصل $selectedSemester)'
                           : 'Scope Data ($selectedDept - Level $selectedLevel - Sem $selectedSemester)',
                       style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: navy),
+                    ),
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: searchController,
+                      onChanged: (val) => setState(() => searchQuery = val),
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: isArabic
+                            ? 'ابحث في المقررات والدكاترة والطلاب...'
+                            : 'Search courses, faculty, and students...',
+                        suffixIcon: searchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  searchController.clear();
+                                  setState(() => searchQuery = '');
+                                },
+                              )
+                            : null,
+                      ),
                     ),
                     _buildEntrySection(isArabic ? 'المقررات' : 'Courses', courses),
                     _buildEntrySection(isArabic ? 'أعضاء هيئة التدريس' : 'Faculty', faculty),
