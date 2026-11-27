@@ -132,6 +132,36 @@ export default function HomePage() {
     });
   };
 
+  const handleClearCurrentScope = () => {
+    setScopeStore((prev) => {
+      const next = { ...prev };
+      delete next[scopeKey];
+      return next;
+    });
+    setStatusMsg(
+      isAr
+        ? 'تم مسح جميع العناصر في النطاق المحدد حالياً.'
+        : 'Cleared all entries in the currently selected scope.'
+    );
+  };
+
+  const handleResetAllLocalState = () => {
+    setConfig(INITIAL_UST_CONFIG);
+    setScopeStore({});
+    setSearchQuery('');
+    setJsonTransfer('');
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    setStatusMsg(
+      isAr
+        ? 'تمت إعادة ضبط الحالة المحلية بالكامل.'
+        : 'Reset all local state completely.'
+    );
+  };
+
   const handleExportJson = () => {
     setJsonTransfer(JSON.stringify(fullState, null, 2));
     exportAsJson(fullState, exportBaseName);
@@ -325,15 +355,33 @@ export default function HomePage() {
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-          <div>
-            <h2 className="text-lg font-bold text-[#0F2C59]">
-              {isAr ? config.collegeNameAr : config.collegeNameEn} ({config.collegeCode})
-            </h2>
-            <p className="text-xs text-slate-500">
-              {isAr
-                ? '6 أقسام × 5 مستويات لكل قسم — اختر قسماً ومستوى لاستعراض الهيكل وإدخال البيانات'
-                : '6 Departments × 5 Levels per department — Select a department and level to manage scope data'}
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-bold text-[#0F2C59]">
+                {isAr ? config.collegeNameAr : config.collegeNameEn} ({config.collegeCode})
+              </h2>
+              <p className="text-xs text-slate-500">
+                {isAr
+                  ? '6 أقسام × 5 مستويات لكل قسم — اختر قسماً ومستوى لاستعراض الهيكل وإدخال البيانات'
+                  : '6 Departments × 5 Levels per department — Select a department and level to manage scope data'}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleClearCurrentScope}
+                className="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"
+              >
+                {isAr ? 'مسح النطاق الحالي' : 'Clear Current Scope'}
+              </button>
+              <button
+                type="button"
+                onClick={handleResetAllLocalState}
+                className="bg-rose-700 hover:bg-rose-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition"
+              >
+                {isAr ? 'إعادة ضبط الحالة المحلية' : 'Reset Local State'}
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
