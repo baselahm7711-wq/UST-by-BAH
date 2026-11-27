@@ -32,6 +32,74 @@ export default function HomePage() {
   const [selectedSemesterId, setSelectedSemesterId] = useState<number>(1);
   const [category, setCategory] = useState<EntryCategory>('courses');
   const [entryInput, setEntryInput] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [scopeStore, setScopeStore] = useState<Record<string, ScopeEntries>>({});
+  const [jsonTransfer, setJsonTransfer] = useState<string>('');
+  const [statusMsg, setStatusMsg] = useState('');
+
+  const isAr = lang === 'ar';
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isAr ? 'rtl' : 'ltr';
+  }, [lang, isAr]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as PersistedState;
+      if (parsed.config) setConfig(parsed.config);
+      if (parsed.scopeStore) setScopeStore(parsed.scopeStore);
+    } catch {
+      // Ignore malformed storage data
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const payload: PersistedState = { config, scopeStore };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [config, scope
+cd ~/UST-by-BAH/web-admin && cat << 'EOF' > src/app/page.tsx
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { INITIAL_UST_CONFIG, AcademicYearConfig } from '../data/cmhsStructure';
+import {
+  ScopeEntries,
+  PersistedState,
+  exportAsJson,
+  exportAsCsv,
+  exportAsExcel,
+  exportAsWord,
+  exportAsPdf,
+  importFromUploadedFile,
+} from '../utils/fileIO';
+
+type Lang = 'ar' | 'en';
+type EntryCategory = 'courses' | 'faculty' | 'students';
+
+const STORAGE_KEY = 'ust_by_bah_state_v1';
+
+const EMPTY_SCOPE: ScopeEntries = {
+  courses: [],
+  faculty: [],
+  students: [],
+};
+
+export default function HomePage() {
+  const [lang, setLang] = useState<Lang>('ar');
+  const [config, setConfig] = useState<AcademicYearConfig>(INITIAL_UST_CONFIG);
+  const [selectedDeptCode, setSelectedDeptCode] = useState<string>(INITIAL_UST_CONFIG.departments[0].code);
+  const [selectedLevel, setSelectedLevel] = useState<number>(1);
+  const [selectedSemesterId, setSelectedSemesterId] = useState<number>(1);
+  const [category, setCategory] = useState<EntryCategory>('courses');
+  const [entryInput, setEntryInput] = useState<string>('');
+  const [searchQuery, setSearchQuery] = useState<string>('');
   const [scopeStore, setScopeStore] = useState<Record<string, ScopeEntries>>({});
   const [jsonTransfer, setJsonTransfer] = useState<string>('');
   const [statusMsg, setStatusMsg] = useState('');
@@ -73,6 +141,7 @@ export default function HomePage() {
   const currentScope: ScopeEntries = scopeStore[scopeKey] || EMPTY_SCOPE;
   const fullState: PersistedState = { config, scopeStore };
   const exportBaseName = `ust-by-bah-${config.academicYear}`;
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const handleSaveDates = (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,37 +454,74 @@ export default function HomePage() {
             </button>
           </form>
 
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={
+                isAr
+                  ? 'ابحث داخل قوائم المقررات والدكاترة والطلاب...'
+                  : 'Search inside courses, faculty, and students lists...'
+              }
+              className="flex-1 min-w-[220px] border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold"
+              >
+                {isAr ? 'مسح البحث' : 'Clear Search'}
+              </button>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            {(['courses', 'faculty', 'students'] as EntryCategory[]).map((cat) => (
-              <div key={cat} className="p-4 rounded-xl border border-slate-200 bg-slate-50">
-                <div className="font-bold text-[#0F2C59] text-sm mb-2">
-                  {categoryLabel(cat)} ({currentScope[cat].length})
-                </div>
-                {currentScope[cat].length === 0 ? (
-                  <p className="text-xs text-slate-400">
-                    {isAr ? 'لا توجد عناصر مضافة بعد.' : 'No entries added yet.'}
-                  </p>
-                ) : (
-                  <ul className="space-y-1.5 text-xs">
-                    {currentScope[cat].map((item, idx) => (
-                      <li
-                        key={`${cat}-${idx}`}
-                        className="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"
-                      >
-                        <span className="text-slate-800">{item}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveEntry(cat, idx)}
-                          className="text-red-600 font-bold px-1.5"
+            {(['courses', 'faculty', 'students'] as EntryCategory[]).map((cat) => {
+              const indexedItems = currentScope[cat]
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) =>
+                  normalizedQuery ? item.toLowerCase().includes(normalizedQuery) : true
+                );
+
+              return (
+                <div key={cat} className="p-4 rounded-xl border border-slate-200 bg-slate-50">
+                  <div className="font-bold text-[#0F2C59] text-sm mb-2">
+                    {categoryLabel(cat)} ({indexedItems.length} / {currentScope[cat].length})
+                  </div>
+                  {indexedItems.length === 0 ? (
+                    <p className="text-xs text-slate-400">
+                      {normalizedQuery
+                        ? isAr
+                          ? 'لا توجد نتائج مطابقة للبحث.'
+                          : 'No matching entries found.'
+                        : isAr
+                          ? 'لا توجد عناصر مضافة بعد.'
+                          : 'No entries added yet.'}
+                    </p>
+                  ) : (
+                    <ul className="space-y-1.5 text-xs">
+                      {indexedItems.map(({ item, idx }) => (
+                        <li
+                          key={`${cat}-${idx}`}
+                          className="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"
                         >
-                          ×
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
+                          <span className="text-slate-800">{item}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveEntry(cat, idx)}
+                            className="text-red-600 font-bold px-1.5"
+                          >
+                            ×
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
 
