@@ -7,3 +7,11 @@ dist
 .flutter-plugins
 build
 coverage
+
+# Local logs, backups, and temporary runtime files
+*.log
+*.bak
+*.bak.*
+backups/
+web-admin/current-tunnel-url.txt
+web-admin/ust_shared_state.json
