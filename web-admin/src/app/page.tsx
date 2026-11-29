@@ -200,7 +200,7 @@ export default function HomePage() {
         },
         '',
       );
-      const accessToken = res?.accessToken || res?.token || res?.data?.accessToken || '';const accessToken = res?.accessToken || res?.token || res?.data?.accessToken || '';
+      const accessToken = res?.accessToken || res?.token || res?.data?.accessToken || '';
       if (!accessToken) throw new Error('لم يتم استلام رمز الدخول من الخادم');
       localStorage.setItem(TOKEN_KEY, accessToken);
       if (res.user) localStorage.setItem(USER_KEY, JSON.stringify(res.user));
