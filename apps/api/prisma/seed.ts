@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 async function main() {
   const email = process.env.OWNER_EMAIL;
@@ -12,7 +12,12 @@ async function main() {
   const user = await prisma.user.upsert({where:{email}, update:{}, create:{email,fullName:process.env.OWNER_NAME || 'System Owner',passwordHash:await bcrypt.hash(password,12)}});
   await prisma.userRole.upsert({where:{userId_roleId:{userId:user.id,roleId:role.id}},update:{},create:{userId:user.id,roleId:role.id}});
   const year = await prisma.academicYear.upsert({where:{name:'2023–2024'},update:{},create:{name:'2023–2024'}});
-  const faculty = await prisma.faculty.upsert({where:{nameEn:'Faculty of Medicine and Health Sciences'},update:{nameAr:'كلية الطب والعلوم الصحية'},create:{nameAr:'كلية الطب والعلوم الصحية',nameEn:'Faculty of Medicine and Health Sciences'}});
+  let faculty = await prisma.faculty.findFirst({ where: { nameEn: "Faculty of Medicine and Health Sciences" } });
+if (!faculty) {
+  faculty = await prisma.faculty.create({ data: { nameAr: "كلية الطب والعلوم الصحية", nameEn: "Faculty of Medicine and Health Sciences" } });
+} else {
+  faculty = await prisma.faculty.update({ where: { id: faculty.id }, data: { nameAr: "كلية الطب والعلوم الصحية" } });
+}
   const departments = [
     ['الطب البشري','Human Medicine'],['الصيدلة','Pharmacy'],['المختبرات الطبية','Medical Laboratories'],
     ['التمريض','Nursing'],['طب وجراحة الأسنان','Dentistry'],['العلوم الصحية','Health Sciences']

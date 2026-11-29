@@ -1,6 +1,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  binaryTargets = ["native", "linux-arm64-openssl-3.0.x"]
 }
 datasource db {
   provider = "postgresql"
@@ -26,6 +27,7 @@ enum LectureStatus {
 model User {
   id           String @id @default(cuid())
   email        String @unique
+  universityId String? @unique
   passwordHash String
   fullName     String
   status       UserStatus @default(ACTIVE)
@@ -34,7 +36,9 @@ model User {
   student      Student?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
-  auditLogs    AuditLog[] @relation("ActorAudit")
+  resetToken          String?
+  resetTokenExpiresAt DateTime?
+    auditLogs    AuditLog[] @relation("ActorAudit")
 }
 model Role {
   id String @id @default(cuid())

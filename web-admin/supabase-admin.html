@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UST by BAH — لوحة الإدارة والصلاحيات</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .container { max-width: 1150px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); padding: 16px 20px; border-radius: 14px; margin-bottom: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: var(--accent); }
+    .brand small { color: var(--muted); }
+    .user-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; background: var(--card-2); border: 1px solid var(--border); }
+    .badge.admin { border-color: var(--accent); color: var(--accent); }
+    .badge.editor { border-color: var(--accent-2); color: var(--accent-2); }
+    .badge.viewer { border-color: var(--warn); color: var(--warn); }
+    button, select, input, textarea {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.92rem;
+    }
+    button { cursor: pointer; transition: 0.15s ease; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #06202e; font-weight: 700; border: none; }
+    button.success { background: var(--accent-2); color: #052e16; font-weight: 700; border: none; }
+    button.danger { background: var(--danger); color: #fff; font-weight: 700; border: none; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    }
+    .card h2, .card h3 { margin-top: 0; font-size: 1.05rem; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 0.85rem; color: var(--muted); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn.active { background: var(--accent); color: #06202e; font-weight: 700; border-color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .checks { display: flex; flex-wrap: wrap; gap: 10px; }
+    .checks label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.85rem; cursor: pointer; }
+    .alert {
+      padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.9rem;
+      border: 1px solid var(--border); background: var(--card-2);
+    }
+    .alert.ok { border-color: var(--accent-2); color: #86efac; }
+    .alert.err { border-color: var(--danger); color: #fca5a5; }
+    .hidden { display: none !important; }
+    pre {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; overflow: auto; font-size: 0.85rem; direction: ltr; text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>UST by BAH — لوحة الإدارة التفاعلية</h1>
+        <small>إدارة المستخدمين، طلبات الحسابات، الصلاحيات، وبيانات اللوحة</small>
+      </div>
+      <div id="userBar" class="user-bar">
+        <span class="badge">غير مسجل دخول</span>
+      </div>
+    </header>
+
+    <div id="globalNotice" class="alert hidden"></div>
+
+    <section id="authSection" class="grid-2">
+      <div class="card">
+        <h2>تسجيل الدخول</h2>
+        <form id="loginForm">
+          <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="loginEmail" required placeholder="admin@example.com" />
+          </div>
+          <div class="field">
+            <label>كلمة المرور</label>
+            <input type="password" id="loginPassword" required placeholder="••••••••" />
+          </div>
+          <button type="submit" class="primary">دخول إلى اللوحة</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>طلب فتح حساب جديد</h2>
+        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 0;">
+          أرسل طلبك للإدارة وسيتم مراجعته وتحديد صلاحياتك بعد الاعتماد.
+        </p>
+        <form id="requestForm">
+          <div class="field">
+            <label>الاسم الكامل</label>
+            <input type="text" id="reqName" required placeholder="الاسم الثلاثي" />
+          </div>
+          <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="reqEmail" required placeholder="user@example.com" />
+          </div>
+          <div class="field">
+            <label>الدور المطلوب</label>
+            <select id="reqRole">
+              <option value="viewer">مشاهد (Viewer)</option>
+              <option value="editor">محرر (Editor)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ملاحظات / القسم المطلوب</label>
+            <textarea id="reqNotes" rows="2" placeholder="اذكر سبب الطلب أو الأقسام التي تحتاجها"></textarea>
+          </div>
+          <button type="submit" class="success">إرسال طلب الحساب</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div id="pendingBanner" class="alert hidden">
+        حسابك قيد المراجعة أو غير نشط حالياً. تواصل مع المدير لتفعيل الحساب وتحديد الصلاحيات.
+      </div>
+
+      <div id="activeWorkspace" class="hidden">
+        <div id="tabsBar" class="tabs"></div>
+
+        <div id="tab-overview" class="card tab-panel">
+          <h2>النظرة العامة وبيانات اللوحة</h2>
+          <p style="color: var(--muted); font-size: 0.88rem;">
+            يتم حفظ الحالة مباشرة في قاعدة البيانات وتظهر لجميع المستخدمين النشطين.
+          </p>
+          <div class="field">
+            <label>عنوان الإعلان / الحالة الحالية</label>
+            <input type="text" id="stateTitle" placeholder="مثال: تحديث جداول ومهام الأسبوع" />
+          </div>
+          <div class="field">
+            <label>ملاحظات أو بيانات إضافية</label>
+            <textarea id="stateNotes" rows="4" placeholder='{"announcement":"جاهز للعمل","items":[]}'></textarea>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="saveStateBtn" class="primary">حفظ بيانات اللوحة</button>
+            <button id="reloadStateBtn" type="button">تحديث البيانات من القاعدة</button>
+          </div>
+          <h3 style="margin-top: 18px;">معاينة الحالة المحفوظة</h3>
+          <pre id="statePreview">{}</pre>
+        </div>
+
+        <div id="tab-schedule" class="card tab-panel hidden">
+          <h2>الجداول والمتابعة</h2>
+          <p style="color: var(--muted);">
+            هذا التبويب يظهر فقط للمستخدمين المسموح لهم بـ <code>schedule</code> أو <code>all</code>.
+          </p>
+          <div id="scheduleSummary"></div>
+        </div>
+
+        <div id="tab-users" class="card tab-panel hidden">
+          <h2>إدارة طلبات الحسابات والمستخدمين والصلاحيات</h2>
+
+          <h3>1) طلبات فتح الحسابات الواردة</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>البريد</th>
+                  <th>الدور المطلوب</th>
+                  <th>الحالة</th>
+                  <th>ملاحظات</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTableBody"></tbody>
+            </table>
+          </div>
+
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 24px 0;" />
+
+          <h3>2) فتح أو تحديث حساب مستخدم وصلاحياته مباشرة</h3>
+          <p style="color: var(--muted); font-size: 0.86rem;">
+            لربط ملف مستخدم موجود في Supabase Auth، أدخل الـ <code>User UUID</code> الخاص به من قسم Authentication &rarr; Users.
+          </p>
+          <form id="profileForm">
+            <div class="grid-2">
+              <div class="field">
+                <label>User UUID (من Auth &rarr; Users)</label>
+                <input type="text" id="profId" required placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+              </div>
+              <div class="field">
+                <label>الاسم الكامل</label>
+                <input type="text" id="profName" required placeholder="اسم المستخدم" />
+              </div>
+              <div class="field">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="profEmail" required placeholder="user@example.com" />
+              </div>
+              <div class="field">
+                <label>الدور (Role)</label>
+                <select id="profRole">
+                  <option value="viewer">viewer</option>
+                  <option value="editor">editor</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>الحالة (Status)</label>
+                <select id="profStatus">
+                  <option value="active">active</option>
+                  <option value="pending">pending</option>
+                  <option value="suspended">suspended</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>صلاحية التعديل</label>
+                <select id="profCanEdit">
+                  <option value="false">لا (قراءة فقط)</option>
+                  <option value="true">نعم (يستطيع التعديل)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>التبويبات المسموحة</label>
+              <div class="checks">
+                <label><input type="checkbox" class="tab-check" value="overview" checked /> overview</label>
+                <label><input type="checkbox" class="tab-check" value="schedule" /> schedule</label>
+                <label><input type="checkbox" class="tab-check" value="users" /> users</label>
+                <label><input type="checkbox" class="tab-check" value="all" /> all (كل التبويبات)</label>
+              </div>
+            </div>
+
+            <button type="submit" class="success">حفظ / تحديث حساب المستخدم والصلاحيات</button>
+          </form>
+
+          <h3 style="margin-top: 24px;">3) قائمة المستخدمين المسجلين</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم</th>
+                  <th>البريد</th>
+                  <th>الدور</th>
+                  <th>الحالة</th>
+                  <th>تعديل</th>
+                  <th>التبويبات</th>
+                  <th>تحديد</th>
+                </tr>
+              </thead>
+              <tbody id="profilesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://tstvyhaylgmnnhhytcey.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_04OLkmpCk6Z8fhVHuOsVLQ_ptAgVKfU";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentSession = null;
+    let currentProfile = null;
+
+    const ALL_TABS = [
+      { id: "overview", label: "النظرة العامة" },
+      { id: "schedule", label: "الجداول والمتابعة" },
+      { id: "users", label: "إدارة المستخدمين والصلاحيات", adminOnly: true }
+    ];
+
+    function showNotice(msg, type = "ok") {
+      const el = document.getElementById("globalNotice");
+      el.textContent = msg;
+      el.className = `alert ${type}`;
+      el.classList.remove("hidden");
+    }
+
+    function clearNotice() {
+      document.getElementById("globalNotice").classList.add("hidden");
+    }
+
+    function hasTabAccess(tabId) {
+      if (!currentProfile || currentProfile.status !== "active") return false;
+      if (currentProfile.role === "admin") return true;
+      const tabs = Array.isArray(currentProfile.allowed_tabs) ? currentProfile.allowed_tabs : [];
+      return tabs.includes("all") || tabs.includes(tabId);
+    }
+
+    function canUserEdit() {
+      if (!currentProfile || currentProfile.status !== "active") return false;
+      return currentProfile.role === "admin" || Boolean(currentProfile.can_edit);
+    }
+
+    function renderUserBar() {
+      const bar = document.getElementById("userBar");
+      if (!currentSession) {
+        bar.innerHTML = `<span class="badge">غير مسجل دخول</span>`;
+        return;
+      }
+      const role = currentProfile?.role || "pending";
+      const status = currentProfile?.status || "unknown";
+      bar.innerHTML = `
+        <span class="badge">${currentProfile?.full_name || currentSession.user.email}</span>
+        <span class="badge ${role}">الدور: ${role}</span>
+        <span class="badge">الحالة: ${status}</span>
+        <button id="logoutBtn" type="button">تسجيل الخروج</button>
+      `;
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await sb.auth.signOut();
+      });
+    }
+
+    function renderTabs() {
+      const tabsBar = document.getElementById("tabsBar");
+      tabsBar.innerHTML = "";
+
+      const visibleTabs = ALL_TABS.filter(t => {
+        if (t.adminOnly && currentProfile?.role !== "admin") return false;
+        return hasTabAccess(t.id);
+      });
+
+      visibleTabs.forEach((t, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `tab-btn ${idx === 0 ? "active" : ""}`;
+        btn.textContent = t.label;
+        btn.dataset.tab = t.id;
+        btn.addEventListener("click", () => activateTab(t.id));
+        tabsBar.appendChild(btn);
+      });
+
+      if (visibleTabs.length > 0) {
+        activateTab(visibleTabs[0].id);
+      }
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.add("hidden");
+      });
+      const panel = document.getElementById(`tab-${tabId}`);
+      if (panel) panel.classList.remove("hidden");
+
+      if (tabId === "users" && currentProfile?.role === "admin") {
+        loadRequests();
+        loadProfiles();
+      }
+    }
+
+    async function loadDashboardState() {
+      const { data, error } = await sb
+        .from("dashboard_state")
+        .select("id, payload, updated_at")
+        .eq("id", "main_state")
+        .single();
+
+      if (error) {
+        showNotice("تعذر قراءة بيانات اللوحة: " + error.message, "err");
+        return;
+      }
+
+      const payload = data?.payload || {};
+      document.getElementById("stateTitle").value = payload.title || "";
+      document.getElementById("stateNotes").value = payload.notes || "";
+      document.getElementById("statePreview").textContent = JSON.stringify(payload, null, 2);
+      document.getElementById("scheduleSummary").innerHTML =
+        `<p><strong>آخر تحديث:</strong> ${data.updated_at || "غير محدد"}</p>
+         <p><strong>العنوان الحالي:</strong> ${payload.title || "لا يوجد عنوان"}</p>`;
+
+      const editable = canUserEdit();
+      document.getElementById("saveStateBtn").disabled = !editable;
+      document.getElementById("stateTitle").disabled = !editable;
+      document.getElementById("stateNotes").disabled = !editable;
+    }
+
+    document.getElementById("saveStateBtn").addEventListener("click", async () => {
+      if (!canUserEdit()) {
+        showNotice("لا تملك صلاحية تعديل بيانات اللوحة.", "err");
+        return;
+      }
+      const payload = {
+        title: document.getElementById("stateTitle").value.trim(),
+        notes: document.getElementById("stateNotes").value
+      };
+
+      const { error } = await sb
+        .from("dashboard_state")
+        .upsert({
+          id: "main_state",
+          payload,
+          updated_by: currentSession.user.id,
+          updated_at: new Date().toISOString()
+        });
+
+      if (error) {
+        showNotice("فشل حفظ بيانات اللوحة: " + error.message, "err");
+      } else {
+        showNotice("تم حفظ بيانات اللوحة بنجاح.", "ok");
+        loadDashboardState();
+      }
+    });
+
+    document.getElementById("reloadStateBtn").addEventListener("click", loadDashboardState);
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearNotice();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        showNotice("فشل تسجيل الدخول: " + error.message, "err");
+      }
+    });
+
+    document.getElementById("requestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearNotice();
+      const full_name = document.getElementById("reqName").value.trim();
+      const email = document.getElementById("reqEmail").value.trim();
+      const requested_role = document.getElementById("reqRole").value;
+      const notes = document.getElementById("reqNotes").value.trim();
+
+      const { error } = await sb
+        .from("account_requests")
+        .insert([{ full_name, email, requested_role, notes, status: "pending" }]);
+
+      if (error) {
+        showNotice("تعذر إرسال الطلب: " + error.message, "err");
+      } else {
+        showNotice("تم إرسال طلب فتح الحساب بنجاح. سيقوم المدير بمراجعته.", "ok");
+        e.target.reset();
+      }
+    });
+
+    async function loadRequests() {
+      const tbody = document.getElementById("requestsTableBody");
+      const { data, error } = await sb
+        .from("account_requests")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="6">خطأ: ${error.message}</td></tr>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">لا توجد طلبات حالياً.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(r => `
+        <tr>
+          <td>${r.full_name}</td>
+          <td>${r.email}</td>
+          <td>${r.requested_role}</td>
+          <td>${r.status}</td>
+          <td>${r.notes || "-"}</td>
+          <td>
+            <button type="button" class="success" onclick="reviewRequest('${r.id}', 'approved', '${r.email}', '${r.full_name}', '${r.requested_role}')">اعتماد</button>
+            <button type="button" class="danger" onclick="reviewRequest('${r.id}', 'rejected')">رفض</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.reviewRequest = async function(reqId, newStatus, email = "", fullName = "", role = "viewer") {
+      const { error } = await sb
+        .from("account_requests")
+        .update({
+          status: newStatus,
+          reviewed_by: currentSession.user.id,
+          reviewed_at: new Date().toISOString()
+        })
+        .eq("id", reqId);
+
+      if (error) {
+        showNotice("فشل تحديث حالة الطلب: " + error.message, "err");
+        return;
+      }
+
+      if (newStatus === "approved") {
+        document.getElementById("profEmail").value = email;
+        document.getElementById("profName").value = fullName;
+        document.getElementById("profRole").value = role;
+        document.getElementById("profStatus").value = "active";
+        showNotice("تم اعتماد الطلب. أضف الآن User UUID من Auth ثم احفظ ملف المستخدم.", "ok");
+      } else {
+        showNotice("تم رفض الطلب.", "ok");
+      }
+      loadRequests();
+    };
+
+    async function loadProfiles() {
+      const tbody = document.getElementById("profilesTableBody");
+      const { data, error } = await sb
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="7">خطأ: ${error.message}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = (data || []).map(p => `
+        <tr>
+          <td>${p.full_name}</td>
+          <td>${p.email}</td>
+          <td>${p.role}</td>
+          <td>${p.status}</td>
+          <td>${p.can_edit ? "نعم" : "لا"}</td>
+          <td>${JSON.stringify(p.allowed_tabs || [])}</td>
+          <td>
+            <button type="button" onclick='fillProfileForm(${JSON.stringify(p)})'>تعديل</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.fillProfileForm = function(p) {
+      document.getElementById("profId").value = p.id;
+      document.getElementById("profName").value = p.full_name;
+      document.getElementById("profEmail").value = p.email;
+      document.getElementById("profRole").value = p.role;
+      document.getElementById("profStatus").value = p.status;
+      document.getElementById("profCanEdit").value = String(Boolean(p.can_edit));
+      const tabs = Array.isArray(p.allowed_tabs) ? p.allowed_tabs : [];
+      document.querySelectorAll(".tab-check").forEach(ch => {
+        ch.checked = tabs.includes(ch.value);
+      });
+    };
+
+    document.getElementById("profileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentProfile?.role !== "admin") {
+        showNotice("هذه العملية متاحة للمدير فقط.", "err");
+        return;
+      }
+
+      const id = document.getElementById("profId").value.trim();
+      const full_name = document.getElementById("profName").value.trim();
+      const email = document.getElementById("profEmail").value.trim();
+      const role = document.getElementById("profRole").value;
+      const status = document.getElementById("profStatus").value;
+      const can_edit = document.getElementById("profCanEdit").value === "true";
+      const allowed_tabs = Array.from(document.querySelectorAll(".tab-check:checked")).map(c => c.value);
+
+      const { error } = await sb
+        .from("profiles")
+        .upsert({
+          id,
+          full_name,
+          email,
+          role,
+          status,
+          can_edit,
+          allowed_tabs: allowed_tabs.length ? allowed_tabs : ["overview"],
+          updated_at: new Date().toISOString()
+        });
+
+      if (error) {
+        showNotice("فشل حفظ ملف المستخدم: " + error.message, "err");
+      } else {
+        showNotice("تم حفظ بيانات وصلاحيات المستخدم بنجاح.", "ok");
+        loadProfiles();
+      }
+    });
+
+    async function syncAuthState(session) {
+      currentSession = session;
+      currentProfile = null;
+      renderUserBar();
+
+      if (!session) {
+        document.getElementById("authSection").classList.remove("hidden");
+        document.getElementById("appSection").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+
+      const { data: profile, error } = await sb
+        .from("profiles")
+        .select("*")
+        .eq("id", session.user.id)
+        .single();
+
+      if (error || !profile) {
+        currentProfile = null;
+        renderUserBar();
+        document.getElementById("pendingBanner").classList.remove("hidden");
+        document.getElementById("activeWorkspace").classList.add("hidden");
+        return;
+      }
+
+      currentProfile = profile;
+      renderUserBar();
+
+      if (profile.status !== "active") {
+        document.getElementById("pendingBanner").classList.remove("hidden");
+        document.getElementById("activeWorkspace").classList.add("hidden");
+        return;
+      }
+
+      document.getElementById("pendingBanner").classList.add("hidden");
+      document.getElementById("activeWorkspace").classList.remove("hidden");
+      renderTabs();
+      loadDashboardState();
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      syncAuthState(session);
+    });
+
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      syncAuthState(session);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+nohup: ignoring input
+(node:22171) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+prisma:warn Prisma detected unknown OS "android" and may not work as expected. Defaulting to "linux".
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mJwtModule dependencies initialized[39m[38;5;3m +101ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigHostModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mConfigModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +4ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAuthController {/api/auth}:[39m[38;5;3m +83ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/login, POST} route[39m[38;5;3m +15ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/credentials, PATCH} route[39m[38;5;3m +3ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/forgot-password, POST} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/auth/reset-password, POST} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mUsersController {/api/users}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users, GET} route[39m[38;5;3m +4ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/users, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mHealthController {/api/health}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/health, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAcademicController {/api/academic}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/faculties, GET} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/faculties, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/departments, GET} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/departments, POST} route[39m[38;5;3m +2ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/years, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/years, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/levels, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/levels, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/semesters, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 22235  - [39m11/29/2026, 1:29:46 AM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/api/academic/semesters, POST} route[39m[38;5;3m +1ms[39m
+/data/data/com.termux/files/home/UST-by-BAH/apps/api/node_modules/@prisma/client/src/runtime/core/engines/library/DefaultLibraryLoader.ts:73
+      throw new PrismaClientInitializationError(errorMessage, config.clientVersion!)
+            ^
+
+PrismaClientInitializationError: Unable to require(`/data/data/com.termux/files/home/UST-by-BAH/apps/api/node_modules/.prisma/client/libquery_engine-linux-arm64-openssl-3.0.x.so.node`).
+The Prisma engines do not seem to be compatible with your system. Please refer to the documentation about Prisma's system requirements: https://pris.ly/d/system-requirements
+
+Details: dlopen failed: library "libgcc_s.so.1" not found: needed by /data/data/com.termux/files/home/UST-by-BAH/apps/api/node_modules/.prisma/client/libquery_engine-linux-arm64-openssl-3.0.x.so.node in namespace (default)
+    at Object.loadLibrary (/data/data/com.termux/files/home/UST-by-BAH/apps/api/node_modules/@prisma/client/src/runtime/core/engines/library/DefaultLibraryLoader.ts:73:13)
+    at async Qr.loadEngine (/data/data/com.termux/files/home/UST-by-BAH/apps/api/node_modules/@prisma/client/src/runtime/core/engines/library/LibraryEngine.ts:292:22)
+    at async Qr.instantiateLibrary (/data/data/com.termux/files/home/UST-by-BAH/apps/api/node_modules/@prisma/client/src/runtime/core/engines/library/LibraryEngine.ts:243:5) {
+  clientVersion: '6.19.3',
+  errorCode: undefined,
+  retryable: undefined
+}
+
+Node.js v24.22.3

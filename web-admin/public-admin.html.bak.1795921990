@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>النظام الأكاديمي — كلية الطب والعلوم الصحية | قسم الصيدلة</title>
+  <style>
+    :root {
+      --navy-900: #0b2545;
+      --navy-800: #13315c;
+      --teal-600: #0f766e;
+      --teal-500: #14b8a6;
+      --teal-50: #f0fdfa;
+      --bg-page: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #dbe4ee;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 4px 14px rgba(11, 37, 69, 0.06);
+      --shadow-md: 0 12px 30px rgba(11, 37, 69, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      70% { transform: scale(1.22); opacity: 0; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes ecgDraw {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .med-float { animation: floatSlow 4.5s ease-in-out infinite; }
+    .med-pulse-ring { transform-origin: center; animation: pulseRing 2.6s cubic-bezier(0.24, 0, 0.38, 1) infinite; }
+    .ecg-line { stroke-dasharray: 240; stroke-dashoffset: 0; animation: ecgDraw 3.2s linear infinite; }
+  </style>
+</head>
+<body>
+  <style>
+    #authGate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(20, 184, 166, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(19, 49, 92, 0.15), transparent 45%),
+        var(--bg-page);
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 940px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+    }
+    @media (max-width: 820px) { .gate-card { grid-template-columns: 1fr; } }
+    .gate-showcase {
+      background: linear-gradient(155deg, var(--navy-900) 0%, var(--navy-800) 60%, #0d4f5c 100%);
+      color: #ffffff;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .gate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      width: fit-content;
+    }
+    .gate-title { margin: 12px 0 6px; font-size: 22px; font-weight: 700; }
+    .gate-subtitle { margin: 0; font-size: 13.5px; color: #dbeafe; }
+    .med-visual-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .med-meta-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 12.5px; }
+    .med-meta-item { background: rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px 12px; }
+    .gate-form-pane { padding: 28px; display: flex; flex-direction: column; justify-content: center; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--navy-900); margin-bottom: 6px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--surface);
+      color: var(--text-main);
+    }
+    .toggle-pass-btn {
+      position: absolute;
+      left: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy-800), var(--teal-600));
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--navy-900);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .alert-box { padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 12px; }
+    .alert-error { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .alert-success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+    .recovery-panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+    .recovery-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .recovery-tab {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .recovery-tab.active { background: var(--navy-800); color: #ffffff; border-color: var(--navy-800); }
+  </style>
+
+  <section id="authGate" aria-label="بوابة الدخول والحماية">
+    <div class="gate-card">
+      <div class="gate-showcase">
+        <div>
+          <div class="gate-badge">
+            <span>النظام الأكاديمي الرسمي</span>
+            <span>•</span>
+            <span id="gateCollegeLabel">الطب والعلوم الصحية</span>
+          </div>
+          <h1 class="gate-title">بوابة إدارة الشؤون الأكاديمية</h1>
+          <p class="gate-subtitle" id="gateDeptSubtitle">
+            القسم المعتمد: الصيدلة — إدارة المستويات، المواد، الطلاب، الحضور والنقاط، وصلاحيات المستخدمين.
+          </p>
+        </div>
+        <div class="med-visual-box med-float">
+          <svg width="72" height="72" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <circle cx="40" cy="40" r="26" stroke="#5eead4" stroke-width="2" class="med-pulse-ring" />
+            <circle cx="40" cy="40" r="22" fill="rgba(20,184,166,0.18)" stroke="#99f6e4" stroke-width="1.5" />
+            <path d="M16 42H29L34 30L41 52L47 36L52 42H64" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ecg-line" />
+          </svg>
+          <div>
+            <div style="font-weight:700;font-size:14px;">متابعة أكاديمية وصيدلانية دقيقة</div>
+            <div style="font-size:12px;color:#ccfbf1;">حفظ فوري محلي عبر localStorage مع تحكم مركزي كامل بالصلاحيات.</div>
+          </div>
+        </div>
+        <div class="med-meta-list">
+          <div class="med-meta-item">
+            <div style="color:#99f6e4;font-size:11.5px;">الكلية</div>
+            <div style="font-weight:700;" id="gateMetaCollege">الطب والعلوم الصحية</div>
+          </div>
+          <div class="med-meta-item">
+            <div style="color:#99f6e4;font-size:11.5px;">القسم الرئيسي</div>
+            <div style="font-weight:700;" id="gateMetaDept">الصيدلة</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-form-pane">
+        <div style="margin-bottom:16px;">
+          <h2 style="margin:0 0 4px;font-size:19px;color:var(--navy-900);">تسجيل الدخول</h2>
+          <div style="font-size:12.5px;color:var(--text-muted);">أدخل المعرف الجامعي وكلمة المرور للمتابعة.</div>
+        </div>
+        <div id="gateAlert" class="alert-box hidden"></div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label class="form-label" for="loginUniId">المعرف الجامعي</label>
+            <input id="loginUniId" class="form-input" type="text" placeholder="أدخل المعرف الجامعي" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">كلمة المرور</label>
+            <div class="input-wrap">
+              <input id="loginPassword" class="form-input" type="password" placeholder="أدخل كلمة المرور" required />
+              <button type="button" id="togglePasswordBtn" class="toggle-pass-btn">إظهار</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;font-size:12.5px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="rememberSession" checked />
+              <span>حفظ الجلسة محلياً</span>
+            </label>
+            <button type="button" id="openRecoveryBtn" style="background:none;border:none;color:var(--teal-600);font-weight:700;cursor:pointer;padding:0;">
+              نسيت كلمة المرور؟
+            </button>
+          </div>
+          <button type="submit" class="btn-primary">دخول إلى النظام</button>
+        </form>
+
+        <div id="recoveryBox" class="recovery-panel hidden">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <strong style="font-size:13.5px;color:var(--navy-900);">استعادة كلمة المرور</strong>
+            <button type="button" id="closeRecoveryBtn" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;">إغلاق</button>
+          </div>
+          <div class="recovery-tabs">
+            <button type="button" id="tabRecEmail" class="recovery-tab active">عبر البريد الإلكتروني</button>
+            <button type="button" id="tabRecAdmin" class="recovery-tab">عبر المتحكم الرئيسي</button>
+          </div>
+          <div id="recAlert" class="alert-box hidden"></div>
+          <form id="recEmailForm">
+            <div class="form-group">
+              <label class="form-label" for="recEmailUniId">المعرف الجامعي</label>
+              <input id="recEmailUniId" class="form-input" type="text" placeholder="أدخل المعرف الجامعي" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="recEmailAddr">البريد الإلكتروني المسجل</label>
+              <input id="recEmailAddr" class="form-input" type="email" placeholder="name@university.edu" required />
+            </div>
+            <button type="submit" class="btn-secondary" style="width:100%;">إرسال طلب استعادة عبر البريد</button>
+          </form>
+          <form id="recAdminForm" class="hidden">
+            <div class="form-group">
+              <label class="form-label" for="recAdminUniId">المعرف الجامعي</label>
+              <input id="recAdminUniId" class="form-input" type="text" placeholder="أدخل المعرف الجامعي" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="recAdminNote">ملاحظة للمتحكم الرئيسي</label>
+              <textarea id="recAdminNote" class="form-textarea" rows="2" placeholder="سبب طلب إعادة تعيين كلمة المرور"></textarea>
+            </div>
+            <button type="submit" class="btn-secondary" style="width:100%;">رفع الطلب إلى المتحكم الرئيسي</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+  <style>
+    .app-header {
+      background: linear-gradient(90deg, var(--navy-900), var(--navy-800));
+      color: #ffffff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-group { display: flex; align-items: center; gap: 12px; }
+    .search-box { flex: 1; min-width: 220px; max-width: 360px; }
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 13.5px;
+    }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+    .nav-bar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 8px 20px; overflow-x: auto; }
+    .nav-inner { max-width: 1260px; margin: 0 auto; display: flex; gap: 8px; min-width: max-content; }
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--teal-50); color: var(--teal-600); border-color: #99f6e4; }
+    .main-container { max-width: 1260px; margin: 20px auto; padding: 0 18px 40px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+  </style>
+
+  <div id="dashboardShell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none" class="med-float" aria-hidden="true">
+            <rect width="40" height="40" rx="10" fill="rgba(255,255,255,0.14)" />
+            <path d="M20 10V30M10 20H30" stroke="#5eead4" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+          <div>
+            <div id="headerSystemTitle" style="font-weight:800;font-size:15.5px;">لوحة الإدارة الأكاديمية — الصيدلة</div>
+            <div id="headerCollegeSub" style="font-size:12px;color:#cbd5e1;">الطب والعلوم الصحية</div>
+          </div>
+        </div>
+        <div class="search-box">
+          <input id="globalSearchInput" type="search" placeholder="بحث سريع: طالب، مادة، دكتور، معرف..." />
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="user-pill">
+            <span id="activeUserName">المتحكم الرئيسي</span>
+            <span>•</span>
+            <span id="activeUserId">ADMIN-001</span>
+          </div>
+          <button type="button" id="logoutBtn" class="btn-secondary">تسجيل الخروج</button>
+        </div>
+      </div>
+    </header>
+    <nav class="nav-bar" aria-label="أقسام لوحة التحكم">
+      <div class="nav-inner" id="mainNavTabs"></div>
+    </nav>
+    <main class="main-container" id="workspaceMount"></main>
+  </div>
+</body>
+</html>
+<script>
+(function () {
+  const STORAGE_KEY = "ust_bah_full_state_v1";
+
+  const DEFAULT_PERMISSIONS = {
+    studentsView: true,
+    studentsAdd: false,
+    studentsEdit: false,
+    studentsDelete: false,
+    attendanceView: true,
+    attendanceMark: false,
+    attendanceEdit: false,
+    pointsView: true,
+    pointsAdjust: false,
+    pointsReset: false,
+    coursesView: true,
+    coursesManage: false,
+    doctorsManage: false,
+    exportData: false,
+    importData: false
+  };
+
+  const LEVEL4_PHARMACY_STUDENTS = [
+    "أحمد محمد علي",
+    "سارة عبدالله سالم",
+    "محمود حسين أحمد",
+    "فاطمة خالد عبده",
+    "يوسف إبراهيم صالح",
+    "مريم حسن سعيد",
+    "عبدالرحمن طارق محمد",
+    "زينب وليد قاسم",
+    "عمر نبيل عبدالله",
+    "هدى عادل محمود",
+    "خالد سمير علي",
+    "نور الهدى جمال",
+    "إياد فؤاد حسن",
+    "رؤى ماجد سالم",
+    "بلال هاني مصطفى",
+    "أسماء رامي حسين"
+  ];
+
+  function buildInitialState() {
+    const students = LEVEL4_PHARMACY_STUDENTS.map((name, idx) => ({
+      id: "PH4-" + String(idx + 1).padStart(2, "0"),
+      name,
+      college: "الطب والعلوم الصحية",
+      department: "الصيدلة",
+      level: "المستوى الرابع",
+      points: 0,
+      email: "student" + (idx + 1) + "@ust.edu"
+    }));
+
+    return {
+      branding: {
+        systemTitle: "لوحة الإدارة الأكاديمية — الصيدلة",
+        collegeName: "الطب والعلوم الصحية",
+        departmentName: "الصيدلة",
+        autoSave: true
+      },
+      pointsRule: {
+        presentPoints: 1,
+        absentPoints: 0,
+        latePoints: 0
+      },
+      ownerId: "ADMIN-001",
+      users: [
+        {
+          id: "ADMIN-001",
+          name: "المتحكم الرئيسي",
+          roleLabel: "المتحكم الرئيسي (Super Admin)",
+          password: "Admin@2026",
+          email: "owner@ust.edu",
+          active: true,
+          isOwner: true,
+          scopeLevel: "ALL",
+          permissions: {
+            studentsView: true,
+            studentsAdd: true,
+            studentsEdit: true,
+            studentsDelete: true,
+            attendanceView: true,
+            attendanceMark: true,
+            attendanceEdit: true,
+            pointsView: true,
+            pointsAdjust: true,
+            pointsReset: true,
+            coursesView: true,
+            coursesManage: true,
+            doctorsManage: true,
+            exportData: true,
+            importData: true
+          }
+        }
+      ],
+      recoveryRequests: [],
+      session: {
+        loggedInUserId: null,
+        remember: true
+      },
+      levels: ["المستوى الأول", "المستوى الثاني", "المستوى الثالث", "المستوى الرابع"],
+      doctors: [
+        { id: "DOC-01", name: "د. سامي العمري", specialty: "علم الأدوية والسموم", phone: "" },
+        { id: "DOC-02", name: "د. هناء الشامي", specialty: "الكيمياء الصيدلانية", phone: "" }
+      ],
+      courses: [
+        { id: "CRS-01", title: "علم الأدوية السريري (1)", level: "المستوى الرابع", doctorId: "DOC-01" },
+        { id: "CRS-02", title: "الصيدلانيات والأشكال الصيدلية", level: "المستوى الرابع", doctorId: "DOC-02" }
+      ],
+      students,
+      attendance: {}
+    };
+  }
+
+  function loadAppState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const fresh = buildInitialState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+      const parsed = JSON.parse(raw);
+      const base = buildInitialState();
+      return Object.assign({}, base, parsed, {
+        branding: Object.assign({}, base.branding, parsed.branding || {}),
+        pointsRule: Object.assign({}, base.pointsRule, parsed.pointsRule || {}),
+        session: Object.assign({}, base.session, parsed.session || {})
+      });
+    } catch (e) {
+      return buildInitialState();
+    }
+  }
+
+  function saveAppState(state) {
+    if (!state || (state.branding && state.branding.autoSave === false)) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error("localStorage save failed:", e);
+    }
+  }
+
+  window.UST_CORE = {
+    STORAGE_KEY,
+    DEFAULT_PERMISSIONS,
+    buildInitialState,
+    loadAppState,
+    saveAppState,
+    state: loadAppState()
+  };
+})();
+</script>
+<script>
+(function () {
+  const core = window.UST_CORE;
+  if (!core) return;
+
+  const PERM_LABELS = [
+    ["studentsView", "عرض قائمة الطلاب"],
+    ["studentsAdd", "إضافة طالب جديد"],
+    ["studentsEdit", "تعديل بيانات طالب"],
+    ["studentsDelete", "حذف طالب"],
+    ["attendanceView", "عرض كشف الحضور والغياب"],
+    ["attendanceMark", "تسجيل حضور وغياب"],
+    ["attendanceEdit", "تعديل سجل حضور سابق"],
+    ["pointsView", "عرض نقاط الطلاب"],
+    ["pointsAdjust", "إضافة أو خصم نقاط"],
+    ["pointsReset", "تصفير النقاط"],
+    ["coursesView", "عرض المواد الدراسية"],
+    ["coursesManage", "إضافة وتعديل وحذف المواد"],
+    ["doctorsManage", "إدارة بيانات الدكاترة"],
+    ["exportData", "تصدير نسخة بيانات"],
+    ["importData", "استيراد بيانات"]
+  ];
+
+  function getCurrentUser() {
+    const uid = core.state.session && core.state.session.loggedInUserId;
+    if (!uid) return null;
+    return core.state.users.find(u => u.id === uid) || null;
+  }
+
+  function isOwnerUser(user) {
+    return Boolean(user && (user.isOwner || user.id === core.state.ownerId));
+  }
+
+  function hasPermission(permKey) {
+    const user = getCurrentUser();
+    if (!user) return false;
+    if (isOwnerUser(user)) return true;
+    if (!user.active) return false;
+    return Boolean(user.permissions && user.permissions[permKey]);
+  }
+
+  function showGateAlert(msg, type) {
+    const el = document.getElementById("gateAlert");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "alert-box " + (type === "success" ? "alert-success" : "alert-error");
+  }
+
+  function showRecAlert(msg, type) {
+    const el = document.getElementById("recAlert");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "alert-box " + (type === "success" ? "alert-success" : "alert-error");
+  }
+
+  function syncBrandingToGateAndHeader() {
+    const b = core.state.branding;
+    const map = {
+      gateCollegeLabel: b.collegeName,
+      gateMetaCollege: b.collegeName,
+      gateMetaDept: b.departmentName,
+      gateDeptSubtitle: "القسم المعتمد: " + b.departmentName + " — إدارة المستويات، المواد، الطلاب، الحضور والنقاط، وصلاحيات المستخدمين.",
+      headerSystemTitle: b.systemTitle,
+      headerCollegeSub: b.collegeName + " • " + b.departmentName
+    };
+    Object.keys(map).forEach(id => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = map[id];
+    });
+  }
+
+  function renderPermissionsManagerCard() {
+    const current = getCurrentUser();
+    if (!isOwnerUser(current)) {
+      return "<div class=\"card\"><h3>صلاحية الوصول</h3><p>هذا المربع مخصص للمتحكم الرئيسي فقط.</p></div>";
+    }
+
+    const managedUsers = core.state.users.filter(u => !isOwnerUser(u));
+    const userRows = managedUsers.length
+      ? managedUsers.map(u => {
+          const activeCount = Object.values(u.permissions || {}).filter(Boolean).length;
+          return `
+            <tr>
+              <td><strong>${u.id}</strong></td>
+              <td>${u.name}</td>
+              <td>${u.roleLabel || "مستخدم مخصص"}</td>
+              <td>${u.scopeLevel === "ALL" ? "جميع المستويات" : u.scopeLevel}</td>
+              <td>${u.active ? "نشط" : "موقوف"}</td>
+              <td>${activeCount} / ${PERM_LABELS.length}</td>
+              <td>
+                <button type="button" class="btn-secondary" data-edit-user="${u.id}">تخصيص الصلاحيات</button>
+                <button type="button" class="btn-secondary" data-toggle-user="${u.id}">${u.active ? "إيقاف" : "تفعيل"}</button>
+              </td>
+            </tr>
+          `;
+        }).join("")
+      : "<tr><td colspan=\"7\">لا توجد حسابات مستخدمين فرعية بعد. أضف مستخدماً وحدد صلاحياته يدوياً من النموذج أدناه.</td></tr>";
+
+    const target = managedUsers[0] || {
+      id: "",
+      name: "",
+      roleLabel: "مستخدم مخصص",
+      password: "",
+      email: "",
+      scopeLevel: "ALL",
+      active: true,
+      permissions: Object.assign({}, core.DEFAULT_PERMISSIONS)
+    };
+
+    const switchesHtml = PERM_LABELS.map(([key, label]) => {
+      const checked = Boolean(target.permissions && target.permissions[key]) ? "checked" : "";
+      return `
+        <label class="switch-row">
+          <span>${label}</span>
+          <input type="checkbox" name="perm_${key}" ${checked} />
+        </label>
+      `;
+    }).join("");
+
+    const levelOptions = ["ALL"].concat(core.state.levels || []).map(lvl =>
+      `<option value="${lvl}" ${target.scopeLevel === lvl ? "selected" : ""}>${lvl === "ALL" ? "جميع المستويات" : lvl}</option>`
+    ).join("");
+
+    const reqRows = (core.state.recoveryRequests || []).length
+      ? core.state.recoveryRequests.map((r, idx) => `
+          <tr>
+            <td>${r.uniId}</td>
+            <td>${r.method}</td>
+            <td>${r.detail || "-"}</td>
+            <td>${r.status}</td>
+            <td>
+              <button type="button" class="btn-secondary" data-approve-req="${idx}">تعيين كلمة مرور جديدة</button>
+            </td>
+          </tr>
+        `).join("")
+      : "<tr><td colspan=\"5\">لا توجد طلبات استعادة كلمة مرور حالياً.</td></tr>";
+
+    return `
+      <div class="card">
+        <h2 style="margin:0 0 6px;">مربع إدارة المستخدمين والصلاحيات (حصري للمتحكم الرئيسي)</h2>
+        <p style="margin:0 0 14px;color:var(--text-muted);font-size:13px;">
+          أنت المتحكم الوحيد في إنشاء الحسابات وتحديد الصلاحيات الفردية لكل مستخدم وحفظها تلقائياً.
+        </p>
+        <div class="table-wrap" style="margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>المعرف الجامعي</th>
+                <th>الاسم</th>
+                <th>الصفة</th>
+                <th>النطاق</th>
+                <th>الحالة</th>
+                <th>الصلاحيات المفعّلة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>${userRows}</tbody>
+          </table>
+        </div>
+
+        <form id="userPermForm">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px;">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">المعرف الجامعي للمستخدم</label>
+              <input id="permUserId" class="form-input" type="text" value="${target.id}" placeholder="مثال: PH-USER-01" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">اسم المستخدم</label>
+              <input id="permUserName" class="form-input" type="text" value="${target.name}" placeholder="الاسم الكامل" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">الصفة / الدور</label>
+              <input id="permUserRole" class="form-input" type="text" value="${target.roleLabel || ""}" placeholder="مثال: دكتور مادة / مندوب" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">كلمة المرور</label>
+              <input id="permUserPass" class="form-input" type="text" value="${target.password || ""}" placeholder="كلمة مرور الحساب" required />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">البريد الإلكتروني (للاستعادة)</label>
+              <input id="permUserEmail" class="form-input" type="email" value="${target.email || ""}" placeholder="user@ust.edu" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">نطاق المستوى</label>
+              <select id="permUserScope" class="form-select">${levelOptions}</select>
+            </div>
+          </div>
+
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">تحديد الصلاحيات الفردية للمستخدم:</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:14px;">
+            ${switchesHtml}
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:auto;padding:10px 20px;">حفظ المستخدم وصلاحياته</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px;">طلبات استعادة كلمة المرور</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المعرف الجامعي</th>
+                <th>الطريقة</th>
+                <th>التفاصيل</th>
+                <th>الحالة</th>
+                <th>إجراء المتحكم</th>
+              </tr>
+            </thead>
+            <tbody>${reqRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindAuthEvents() {
+    const loginForm = document.getElementById("loginForm");
+    const toggleBtn = document.getElementById("togglePasswordBtn");
+    const passInput = document.getElementById("loginPassword");
+    const openRecBtn = document.getElementById("openRecoveryBtn");
+    const closeRecBtn = document.getElementById("closeRecoveryBtn");
+    const recBox = document.getElementById("recoveryBox");
+    const tabEmail = document.getElementById("tabRecEmail");
+    const tabAdmin = document.getElementById("tabRecAdmin");
+    const recEmailForm = document.getElementById("recEmailForm");
+    const recAdminForm = document.getElementById("recAdminForm");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (toggleBtn && passInput) {
+      toggleBtn.addEventListener("click", () => {
+        const isPass = passInput.type === "password";
+        passInput.type = isPass ? "text" : "password";
+        toggleBtn.textContent = isPass ? "إخفاء" : "إظهار";
+      });
+    }
+
+    if (openRecBtn && recBox) {
+      openRecBtn.addEventListener("click", () => recBox.classList.remove("hidden"));
+    }
+    if (closeRecBtn && recBox) {
+      closeRecBtn.addEventListener("click", () => recBox.classList.add("hidden"));
+    }
+
+    if (tabEmail && tabAdmin && recEmailForm && recAdminForm) {
+      tabEmail.addEventListener("click", () => {
+        tabEmail.classList.add("active");
+        tabAdmin.classList.remove("active");
+        recEmailForm.classList.remove("hidden");
+        recAdminForm.classList.add("hidden");
+      });
+      tabAdmin.addEventListener("click", () => {
+        tabAdmin.classList.add("active");
+        tabEmail.classList.remove("active");
+        recAdminForm.classList.remove("hidden");
+        recEmailForm.classList.add("hidden");
+      });
+    }
+
+    if (recEmailForm) {
+      recEmailForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const uniId = document.getElementById("recEmailUniId").value.trim();
+        const email = document.getElementById("recEmailAddr").value.trim();
+        const found = core.state.users.find(u => u.id.toLowerCase() === uniId.toLowerCase());
+        core.state.recoveryRequests.push({
+          uniId,
+          method: "البريد الإلكتروني",
+          detail: email,
+          status: found ? "بانتظار اعتماد المتحكم" : "معرف غير مسجل",
+          createdAt: new Date().toISOString()
+        });
+        core.saveAppState(core.state);
+        showRecAlert("تم تسجيل طلب الاستعادة عبر البريد الإلكتروني وإرساله للمتحكم الرئيسي.", "success");
+        recEmailForm.reset();
+      });
+    }
+
+    if (recAdminForm) {
+      recAdminForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const uniId = document.getElementById("recAdminUniId").value.trim();
+        const note = document.getElementById("recAdminNote").value.trim();
+        core.state.recoveryRequests.push({
+          uniId,
+          method: "المتحكم الرئيسي",
+          detail: note || "طلب إعادة تعيين كلمة المرور",
+          status: "بانتظار مراجعة المتحكم",
+          createdAt: new Date().toISOString()
+        });
+        core.saveAppState(core.state);
+        showRecAlert("تم رفع الطلب مباشرة إلى المتحكم الرئيسي.", "success");
+        recAdminForm.reset();
+      });
+    }
+
+    if (loginForm) {
+      loginForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const uniId = document.getElementById("loginUniId").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const remember = Boolean(document.getElementById("rememberSession").checked);
+        const user = core.state.users.find(u => u.id.toLowerCase() === uniId.toLowerCase() && u.password === password);
+
+        if (!user) {
+          showGateAlert("المعرف الجامعي أو كلمة المرور غير صحيحة.", "error");
+          return;
+        }
+        if (!user.active && !isOwnerUser(user)) {
+          showGateAlert("هذا الحساب موقوف مؤقتاً من قِبل المتحكم الرئيسي.", "error");
+          return;
+        }
+
+        core.state.session = { loggedInUserId: user.id, remember };
+        core.saveAppState(core.state);
+        applySessionView();
+      });
+    }
+
+    if (logoutBtn) {
+      logoutBtn.addEventListener("click", () => {
+        core.state.session.loggedInUserId = null;
+        core.saveAppState(core.state);
+        applySessionView();
+      });
+    }
+  }
+
+  function applySessionView() {
+    syncBrandingToGateAndHeader();
+    const user = getCurrentUser();
+    const gate = document.getElementById("authGate");
+    const shell = document.getElementById("dashboardShell");
+
+    if (!user) {
+      if (gate) gate.classList.remove("hidden");
+      if (shell) shell.classList.add("hidden");
+      return;
+    }
+
+    if (gate) gate.classList.add("hidden");
+    if (shell) shell.classList.remove("hidden");
+
+    const nameEl = document.getElementById("activeUserName");
+    const idEl = document.getElementById("activeUserId");
+    if (nameEl) nameEl.textContent = user.name;
+    if (idEl) idEl.textContent = user.id;
+
+    if (typeof window.UST_RENDER_SHELL === "function") {
+      window.UST_RENDER_SHELL();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bindAuthEvents();
+    applySessionView();
+  });
+
+  window.UST_AUTH = {
+    getCurrentUser,
+    isOwnerUser,
+    hasPermission,
+    renderPermissionsManagerCard,
+    applySessionView
+  };
+})();
+</script>
+<script>
+(function () {
+  const core = window.UST_CORE;
+  const auth = window.UST_AUTH;
+  if (!core || !auth) return;
+
+  function getScopedStudents() {
+    const user = auth.getCurrentUser();
+    const list = core.state.students || [];
+    if (!user || auth.isOwnerUser(user) || !user.scopeLevel || user.scopeLevel === "ALL") {
+      return list;
+    }
+    return list.filter(s => s.level === user.scopeLevel);
+  }
+
+  function renderDashboardSummary(query) {
+    const scopedStudents = getScopedStudents();
+    const courses = core.state.courses || [];
+    const doctors = core.state.doctors || [];
+    const totalPoints = scopedStudents.reduce((acc, s) => acc + (Number(s.points) || 0), 0);
+
+    let searchHtml = "";
+    if (query && query.trim()) {
+      const q = query.trim().toLowerCase();
+      const matchedStudents = scopedStudents.filter(s =>
+        s.name.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q) ||
+        (s.level || "").toLowerCase().includes(q)
+      );
+      const matchedCourses = courses.filter(c => c.title.toLowerCase().includes(q));
+      const matchedDoctors = doctors.filter(d => d.name.toLowerCase().includes(q) || (d.specialty || "").toLowerCase().includes(q));
+
+      searchHtml = `
+        <div class="card">
+          <h3 style="margin:0 0 8px;">نتائج البحث السريع عن: "${query}"</h3>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
+            الطلاب: ${matchedStudents.length} • المواد: ${matchedCourses.length} • الدكاترة: ${matchedDoctors.length}
+          </div>
+          <div style="font-size:13.5px;">
+            ${matchedStudents.map(s => `<div>• طالب: <strong>${s.name}</strong> (${s.id}) — ${s.level} — النقاط: ${s.points}</div>`).join("")}
+            ${matchedCourses.map(c => `<div>• مادة: <strong>${c.title}</strong> (${c.level})</div>`).join("")}
+            ${matchedDoctors.map(d => `<div>• دكتور: <strong>${d.name}</strong> —${d.specialty || ""}</div>`).join("")}
+            ${(!matchedStudents.length && !matchedCourses.length && !matchedDoctors.length) ? "<div>لا توجد نتائج مطابقة.</div>" : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      ${searchHtml}
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="stat-card">
+          <div style="font-size:12.5px;color:var(--text-muted);">الكلية والقسم المعتمد</div>
+          <div class="stat-value" style="font-size:17px;">${core.state.branding.collegeName}</div>
+          <div style="font-size:12.5px;color:var(--teal-600);font-weight:700;">القسم: ${core.state.branding.departmentName}</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:12.5px;color:var(--text-muted);">عدد الطلاب المسجلين</div>
+          <div class="stat-value">${scopedStudents.length}</div>
+          <div style="font-size:12px;color:var(--text-muted);">المستوى الرابع صيدلة: ${scopedStudents.filter(s => s.level === "المستوى الرابع").length}</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:12.5px;color:var(--text-muted);">المواد والدكاترة</div>
+          <div class="stat-value">${courses.length} / ${doctors.length}</div>
+          <div style="font-size:12px;color:var(--text-muted);">مواد متغيرة حسب التسجيل</div>
+        </div>
+        <div class="stat-card">
+          <div style="font-size:12.5px;color:var(--text-muted);">إجمالي النقاط المسجلة</div>
+          <div class="stat-value">${totalPoints}</div>
+          <div style="font-size:12px;color:var(--text-muted);">حفظ تلقائي عبر localStorage</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;">مختصر لوحة التحكم</h3>
+        <p style="margin:0;font-size:13.5px;color:var(--text-muted);">
+          الهيكل المعتمد يبدأ من الكلية (<strong>${core.state.branding.collegeName}</strong>) ثم القسم (<strong>${core.state.branding.departmentName}</strong>) ثم المستويات والمواد. يمكنك التنقل بين الأقسام من الشريط العلوي وإدارة الصلاحيات بيدك أنت كمتحكم رئيسي.
+        </p>
+      </div>
+    `;
+  }
+
+  function renderStudentsSection(selectedLevel, query) {
+    if (!auth.hasPermission("studentsView")) {
+      return "<div class=\"card\"><h3>تنبيه الصلاحيات</h3><p>ليس لديك صلاحية عرض قائمة الطلاب.</p></div>";
+    }
+
+    const levels = core.state.levels || ["المستوى الرابع"];
+    const activeLevel = levels.includes(selectedLevel) ? selectedLevel : "المستوى الرابع";
+    const q = (query || "").trim().toLowerCase();
+
+    const filtered = getScopedStudents().filter(s => {
+      const matchLevel = s.level === activeLevel;
+      const matchQuery = !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q);
+      return matchLevel && matchQuery;
+    });
+
+    const canAdd = auth.hasPermission("studentsAdd");
+    const canEdit = auth.hasPermission("studentsEdit");
+    const canDelete = auth.hasPermission("studentsDelete");
+
+    const levelButtons = levels.map(lvl => `
+      <button type="button" class="btn-secondary" data-select-level="${lvl}" style="${lvl === activeLevel ? "background:var(--navy-800);color:#fff;border-color:var(--navy-800);" : ""}">
+        ${lvl}
+      </button>
+    `).join("");
+
+    const addFormHtml = canAdd ? `
+      <form id="addStudentForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
+        <input id="newStudentId" class="form-input" type="text" placeholder="المعرف (مثال: PH4-17)" required />
+        <input id="newStudentName" class="form-input" type="text" placeholder="اسم الطالب الكامل" required />
+        <select id="newStudentLevel" class="form-select">
+          ${levels.map(l => `<option value="${l}" ${l === activeLevel ? "selected" : ""}>${l}</option>`).join("")}
+        </select>
+        <input id="newStudentPoints" class="form-input" type="number" value="0" placeholder="النقاط" />
+        <button type="submit" class="btn-primary">إضافة طالب</button>
+      </form>
+    ` : "";
+
+    const rowsHtml = filtered.length
+      ? filtered.map((s, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${s.id}</strong></td>
+            <td>${s.name}</td>
+            <td>${core.state.branding.departmentName}</td>
+            <td>${s.level}</td>
+            <td><strong>${Number(s.points) || 0}</strong></td>
+            <td>
+              ${canEdit ? `<button type="button" class="btn-secondary" data-edit-student="${s.id}">تعديل</button>` : ""}
+              ${canDelete ? `<button type="button" class="btn-danger" data-del-student="${s.id}">حذف</button>` : ""}
+              ${(!canEdit && !canDelete) ? "<span style=\"color:var(--text-muted);font-size:12px;\">عرض فقط</span>" : ""}
+            </td>
+          </tr>
+        `).join("")
+      : "<tr><td colspan=\"7\">لا يوجد طلاب في هذا المستوى حسب التصفية الحالية.</td></tr>";
+
+    return `
+      <div class="card">
+        <div style="font-size:12.5px;color:var(--teal-600);font-weight:700;margin-bottom:4px;">
+          الكلية: ${core.state.branding.collegeName} ← القسم: ${core.state.branding.departmentName}
+        </div>
+        <h2 style="margin:0 0 10px;">قسم الطلاب — المستويات والأسماء</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">${levelButtons}</div>
+        ${addFormHtml}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المعرف</th>
+                <th>اسم الطالب</th>
+                <th>القسم</th>
+                <th>المستوى</th>
+                <th>النقاط</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  window.UST_PART3A = {
+    getScopedStudents,
+    renderDashboardSummary,
+    renderStudentsSection
+  };
+})();
+</script>
+<script>
+(function () {
+  const core = window.UST_CORE;
+  const auth = window.UST_AUTH;
+  if (!core || !auth) return;
+
+  function bindStudentsAndPermissionsEvents(rerender) {
+    const addForm = document.getElementById("addStudentForm");
+    if (addForm) {
+      addForm.addEventListener("submit", e => {
+        e.preventDefault();
+        if (!auth.hasPermission("studentsAdd")) return;
+        const id = document.getElementById("newStudentId").value.trim();
+        const name = document.getElementById("newStudentName").value.trim();
+        const level = document.getElementById("newStudentLevel").value;
+        const points = Number(document.getElementById("newStudentPoints").value) || 0;
+        if (!id || !name) return;
+
+        core.state.students.push({
+          id,
+          name,
+          college: core.state.branding.collegeName,
+          department: core.state.branding.departmentName,
+          level,
+          points,
+          email: ""
+        });
+        core.saveAppState(core.state);
+        rerender();
+      });
+    }
+
+    document.querySelectorAll("[data-edit-student]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!auth.hasPermission("studentsEdit")) return;
+        const sid = btn.getAttribute("data-edit-student");
+        const st = core.state.students.find(x => x.id === sid);
+        if (!st) return;
+        const nextName = prompt("تعديل اسم الطالب:", st.name);
+        if (nextName && nextName.trim()) {
+          st.name = nextName.trim();
+          core.saveAppState(core.state);
+          rerender();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-del-student]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!auth.hasPermission("studentsDelete")) return;
+        const sid = btn.getAttribute("data-del-student");
+        if (!confirm("تأكيد حذف الطالب (" + sid + ")؟")) return;
+        core.state.students = core.state.students.filter(x => x.id !== sid);
+        core.saveAppState(core.state);
+        rerender();
+      });
+    });
+
+    const userPermForm = document.getElementById("userPermForm");
+    if (userPermForm && auth.isOwnerUser(auth.getCurrentUser())) {
+      userPermForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const uid = document.getElementById("permUserId").value.trim();
+        const name = document.getElementById("permUserName").value.trim();
+        const roleLabel = document.getElementById("permUserRole").value.trim() || "مستخدم مخصص";
+        const password = document.getElementById("permUserPass").value;
+        const email = document.getElementById("permUserEmail").value.trim();
+        const scopeLevel = document.getElementById("permUserScope").value;
+        if (!uid || !name || !password || uid === core.state.ownerId) return;
+
+        const perms = {};
+        userPermForm.querySelectorAll("input[type=\"checkbox\"][name^=\"perm_\"]").forEach(cb => {
+          const key = cb.name.replace("perm_", "");
+          perms[key] = Boolean(cb.checked);
+        });
+
+        const existingIdx = core.state.users.findIndex(u => u.id === uid);
+        const record = {
+          id: uid,
+          name,
+          roleLabel,
+          password,
+          email,
+          active: existingIdx >= 0 ? core.state.users[existingIdx].active : true,
+          isOwner: false,
+          scopeLevel,
+          permissions: perms
+        };
+
+        if (existingIdx >= 0) {
+          core.state.users[existingIdx] = record;
+        } else {
+          core.state.users.push(record);
+        }
+        core.saveAppState(core.state);
+        alert("تم حفظ المستخدم وتحديد صلاحياته بنجاح.");
+        rerender();
+      });
+    }
+
+    document.querySelectorAll("[data-edit-user]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!auth.isOwnerUser(auth.getCurrentUser())) return;
+        const uid = btn.getAttribute("data-edit-user");
+        const target = core.state.users.find(u => u.id === uid);
+        if (!target) return;
+        document.getElementById("permUserId").value = target.id;
+        document.getElementById("permUserName").value = target.name;
+        document.getElementById("permUserRole").value = target.roleLabel || "";
+        document.getElementById("permUserPass").value = target.password || "";
+        document.getElementById("permUserEmail").value = target.email || "";
+        document.getElementById("permUserScope").value = target.scopeLevel || "ALL";
+        const form = document.getElementById("userPermForm");
+        if (form) {
+          form.querySelectorAll("input[type=\"checkbox\"][name^=\"perm_\"]").forEach(cb => {
+            const key = cb.name.replace("perm_", "");
+            cb.checked = Boolean(target.permissions && target.permissions[key]);
+          });
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-toggle-user]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!auth.isOwnerUser(auth.getCurrentUser())) return;
+        const uid = btn.getAttribute("data-toggle-user");
+        const target = core.state.users.find(u => u.id === uid);
+        if (!target) return;
+        target.active = !target.active;
+        core.saveAppState(core.state);
+        rerender();
+      });
+    });
+
+    document.querySelectorAll("[data-approve-req]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!auth.isOwnerUser(auth.getCurrentUser())) return;
+        const idx = Number(btn.getAttribute("data-approve-req"));
+        const reqItem = core.state.recoveryRequests[idx];
+        if (!reqItem) return;
+        const targetUser = core.state.users.find(u => u.id.toLowerCase() === String(reqItem.uniId).toLowerCase());
+        const newPass = prompt("أدخل كلمة المرور الجديدة للمعرف (" + reqItem.uniId + "):", "Pass@2026");
+        if (!newPass) return;
+        if (targetUser) {
+          targetUser.password = newPass;
+        }
+        reqItem.status = "تم التعيين بواسطة المتحكم";
+        core.saveAppState(core.state);
+        rerender();
+      });
+    });
+  }
+
+  window.UST_PART3B = {
+    bindStudentsAndPermissionsEvents
+  };
+})();
+</script>
+<script>
+(function () {
+  const core = window.UST_CORE;
+  const auth = window.UST_AUTH;
+  if (!core || !auth) return;
+
+  function getDoctorName(doctorId) {
+    const doc = (core.state.doctors || []).find(d => d.id === doctorId);
+    return doc ? doc.name : "غير محدد";
+  }
+
+  function renderAttendanceSection(selectedCourseId, query) {
+    if (!auth.hasPermission("attendanceView") && !auth.hasPermission("pointsView")) {
+      return "<div class=\"card\"><h3>تنبيه الصلاحيات</h3><p>ليس لديك صلاحية عرض كشف الحضور أو النقاط.</p></div>";
+    }
+
+    const courses = core.state.courses || [];
+    const activeCourse = courses.find(c => c.id === selectedCourseId) || null;
+
+    if (!activeCourse) {
+      const courseCards = courses.length
+        ? courses.map(c => `
+            <div class="stat-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-size:12px;color:var(--teal-600);font-weight:700;">${c.level} • ${core.state.branding.departmentName}</div>
+                <div style="font-size:16px;font-weight:800;color:var(--navy-900);margin:4px 0;">${c.title}</div>
+                <div style="font-size:12.5px;color:var(--text-muted);">الدكتور: ${getDoctorName(c.doctorId)}</div>
+              </div>
+              <button type="button" class="btn-primary" data-open-course="${c.id}">فتح كشف الحضور والنقاط</button>
+            </div>
+          `).join("")
+        : "<div class=\"card\">لا توجد مواد مسجلة حالياً. يمكنك إضافة مادة من قسم المواد والدكاترة.</div>";
+
+      return `
+        <div class="card">
+          <h2 style="margin:0 0 6px;">كشف الحضور والغياب والنقاط — اختر المادة</h2>
+          <p style="margin:0 0 14px;color:var(--text-muted);font-size:13px;">
+            يتم عرض المواد أولاً؛ اضغط على أي مادة لفتح كشف الحضور والغياب وتعديل نقاط الطلاب.
+          </p>
+          <div class="grid-4">${courseCards}</div>
+        </div>
+      `;
+    }
+
+    const q = (query || "").trim().toLowerCase();
+    const students = (window.UST_PART3A ? window.UST_PART3A.getScopedStudents() : core.state.students)
+      .filter(s => s.level === activeCourse.level && (!q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q)));
+
+    const courseAtt = (core.state.attendance && core.state.attendance[activeCourse.id]) || {};
+    const canMark = auth.hasPermission("attendanceMark");
+    const canAdjustPts = auth.hasPermission("pointsAdjust");
+
+    const rows = students.map((s, idx) => {
+      const status = courseAtt[s.id] || "غير محدد";
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${s.id}</strong></td>
+          <td>${s.name}</td>
+          <td><strong>${status}</strong></td>
+          <td><strong>${Number(s.points) || 0}</strong></td>
+          <td>
+            ${canMark ? `
+              <button type="button" class="btn-secondary" data-att-status="${activeCourse.id}::${s.id}::حاضر">حاضر</button>
+              <button type="button" class="btn-secondary" data-att-status="${activeCourse.id}::${s.id}::غائب">غائب</button>
+            ` : ""}
+            ${canAdjustPts ? `
+              <button type="button" class="btn-secondary" data-pt-delta="${s.id}::1">+1</button>
+              <button type="button" class="btn-secondary" data-pt-delta="${s.id}::-1">-1</button>
+            ` : ""}
+            ${(!canMark && !canAdjustPts) ? "<span style=\"font-size:12px;color:var(--text-muted);\">عرض فقط</span>" : ""}
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:12.5px;color:var(--teal-600);font-weight:700;">${activeCourse.level} • ${getDoctorName(activeCourse.doctorId)}</div>
+            <h2 style="margin:2px 0 0;">كشف المادة: ${activeCourse.title}</h2>
+          </div>
+          <button type="button" class="btn-secondary" id="backToCoursesAttBtn">العودة إلى قائمة المواد</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المعرف</th>
+                <th>اسم الطالب</th>
+                <th>الحالة</th>
+                <th>النقاط</th>
+                <th>تسجيل الحضور والنقاط</th>
+              </tr>
+            </thead>
+            <tbody>${rows || "<tr><td colspan=\"6\">لا يوجد طلاب في هذا المستوى.</td></tr>"}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCoursesAndDoctorsSection() {
+    const canCourses = auth.hasPermission("coursesManage") || auth.isOwnerUser(auth.getCurrentUser());
+    const canDoctors = auth.hasPermission("doctorsManage") || auth.isOwnerUser(auth.getCurrentUser());
+    const levels = core.state.levels || ["المستوى الرابع"];
+    const doctors = core.state.doctors || [];
+    const courses = core.state.courses || [];
+
+    const docOptions = doctors.map(d => `<option value="${d.id}">${d.name}</option>`).join("");
+
+    const courseFormHtml = canCourses ? `
+      <form id="addCourseForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
+        <input id="newCourseTitle" class="form-input" type="text" placeholder="اسم المادة الدراسية" required />
+        <select id="newCourseLevel" class="form-select">
+          ${levels.map(l => `<option value="${l}">${l}</option>`).join("")}
+        </select>
+        <select id="newCourseDoctor" class="form-select">
+          <option value="">اختر الدكتور</option>
+          ${docOptions}
+        </select>
+        <button type="submit" class="btn-primary">إضافة مادة</button>
+      </form>
+    ` : "";
+
+    const courseRows = courses.map(c => `
+      <tr>
+        <td><strong>${c.title}</strong></td>
+        <td>${c.level}</td>
+        <td>${getDoctorName(c.doctorId)}</td>
+        <td>
+          ${canCourses ? `
+            <button type="button" class="btn-secondary" data-edit-course="${c.id}">تعديل</button>
+            <button type="button" class="btn-danger" data-del-course="${c.id}">حذف</button>
+          ` : "<span style=\"font-size:12px;color:var(--text-muted);\">عرض فقط</span>"}
+        </td>
+      </tr>
+    `).join("");
+
+    const docFormHtml = canDoctors ? `
+      <form id="addDoctorForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px;">
+        <input id="newDoctorName" class="form-input" type="text" placeholder="اسم الدكتور (مثال: د. ...)" required />
+        <input id="newDoctorSpec" class="form-input" type="text" placeholder="التخصص العلمي" />
+        <button type="submit" class="btn-primary">إضافة دكتور</button>
+      </form>
+    ` : "";
+
+    const docRows = doctors.map(d => `
+      <tr>
+        <td><strong>${d.name}</strong></td>
+        <td>${d.specialty || "-"}</td>
+        <td>
+          ${canDoctors ? `<button type="button" class="btn-secondary" data-edit-doctor="${d.id}">تعديل</button>` : "<span style=\"font-size:12px;color:var(--text-muted);\">عرض فقط</span>"}
+        </td>
+      </tr>
+    `).join("");
+
+    return `
+      <div class="card">
+        <h2 style="margin:0 0 10px;">إدارة المواد الدراسية (متغيرة حسب التسجيل)</h2>
+        ${courseFormHtml}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المادة</th>
+                <th>المستوى</th>
+                <th>الدكتور المسؤول</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>${courseRows || "<tr><td colspan=\"4\">لا توجد مواد مسجلة.</td></tr>"}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 10px;">إدارة الدكاترة</h2>
+        ${docFormHtml}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>اسم الدكتور</th>
+                <th>التخصص</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>${docRows || "<tr><td colspan=\"3\">لا يوجد دكاترة مسجلون.</td></tr>"}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindAttendanceAndCoursesEvents(stateRef, rerender) {
+    document.querySelectorAll("[data-open-course]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        stateRef.selectedCourseId = btn.getAttribute("data-open-course");
+        rerender();
+      });
+    });
+
+    const backBtn = document.getElementById("backToCoursesAttBtn");
+    if (backBtn) {
+      backBtn.addEventListener("click", () => {
+        stateRef.selectedCourseId = null;
+        rerender();
+      });
+    }
+
+    document.querySelectorAll("[data-att-status]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!auth.hasPermission("attendanceMark")) return;
+        const parts = btn.getAttribute("data-att-status").split("::");
+        const cid = parts[0], sid = parts[1], status = parts[2];
+        if (!core.state.attendance) core.state.attendance = {};
+        if (!core.state.attendance[cid]) core.state.attendance[cid] = {};
+        const prev = core.state.attendance[cid][sid];
+        core.state.attendance[cid][sid] = status;
+
+        if (status === "حاضر" && prev !== "حاضر") {
+          const st = core.state.students.find(x => x.id === sid);
+          if (st) st.points = (Number(st.points) || 0) + (Number(core.state.pointsRule.presentPoints) || 1);
+        }
+        core.saveAppState(core.state);
+        rerender();
+      });
+    });
+
+    document.querySelectorAll("[data-pt-delta]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!auth.hasPermission("pointsAdjust")) return;
+        const parts = btn.getAttribute("data-pt-delta").split("::");
+        const sid = parts[0], delta = Number(parts[1]) || 0;
+        const st = core.state.students.find(x => x.id === sid);
+        if (!st) return;
+        st.points = (Number(st.points) || 0) + delta;
+        core.saveAppState(core.state);
+        rerender();
+      });
+    });
+
+    const addCourseForm = document.getElementById("addCourseForm");
+    if (addCourseForm) {
+      addCourseForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("newCourseTitle").value.trim();
+        const level = document.getElementById("newCourseLevel").value;
+        const doctorId = document.getElementById("newCourseDoctor").value;
+        if (!title) return;
+        core.state.courses.push({
+          id: "CRS-" + Date.now().toString().slice(-5),
+          title,
+          level,
+          doctorId
+        });
+        core.saveAppState(core.state);
+        rerender();
+      });
+    }
+
+    document.querySelectorAll("[data-edit-course]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cid = btn.getAttribute("data-edit-course");
+        const c = core.state.courses.find(x => x.id === cid);
+        if (!c) return;
+        const nextTitle = prompt("تعديل اسم المادة:", c.title);
+        if (nextTitle && nextTitle.trim()) {
+          c.title = nextTitle.trim();
+          core.saveAppState(core.state);
+          rerender();
+        }
+      });
+    });
+
+    document.querySelectorAll("[data-del-course]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cid = btn.getAttribute("data-del-course");
+        core.state.courses = core.state.courses.filter(x => x.id !== cid);
+        core.saveAppState(core.state);
+        rerender();
+      });
+    });
+
+    const addDoctorForm = document.getElementById("addDoctorForm");
+    if (addDoctorForm) {
+      addDoctorForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const name = document.getElementById("newDoctorName").value.trim();
+        const specialty = document.getElementById("newDoctorSpec").value.trim();
+        if (!name) return;
+        core.state.doctors.push({
+          id: "DOC-" + Date.now().toString().slice(-5),
+          name,
+          specialty
+        });
+        core.saveAppState(core.state);
+        rerender();
+      });
+    }
+
+    document.querySelectorAll("[data-edit-doctor]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const did = btn.getAttribute("data-edit-doctor");
+        const d = core.state.doctors.find(x => x.id === did);
+        if (!d) return;
+        const nextName = prompt("تعديل اسم الدكتور:", d.name);
+        if (nextName && nextName.trim()) {
+          d.name = nextName.trim();
+          core.saveAppState(core.state);
+          rerender();
+        }
+      });
+    });
+  }
+
+  window.UST_PART4A = {
+    renderAttendanceSection,
+    renderCoursesAndDoctorsSection,
+    bindAttendanceAndCoursesEvents
+  };
+})();
+</script>
+<script>
+(function () {
+  const core = window.UST_CORE;
+  const auth = window.UST_AUTH;
+  if (!core || !auth) return;
+
+  const uiState = {
+    activeTab: "summary",
+    selectedLevel: "المستوى الرابع",
+    selectedCourseId: null,
+    searchQuery: ""
+  };
+
+  function renderSettingsSection() {
+    const owner = auth.getCurrentUser();
+    const isOwner = auth.isOwnerUser(owner);
+    const b = core.state.branding;
+    const p = core.state.pointsRule;
+
+    return `
+      <div class="card">
+        <h2 style="margin:0 0 10px;">إعدادات اللوحة والحفظ التلقائي</h2>
+        <form id="settingsForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">عنوان اللوحة الرئيسي</label>
+            <input id="setSysTitle" class="form-input" type="text" value="${b.systemTitle}" ${isOwner ? "" : "disabled"} />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">اسم الكلية</label>
+            <input id="setCollege" class="form-input" type="text" value="${b.collegeName}" ${isOwner ? "" : "disabled"} />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">اسم القسم</label>
+            <input id="setDept" class="form-input" type="text" value="${b.departmentName}" ${isOwner ? "" : "disabled"} />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">نقاط الحضور الافتراضية</label>
+            <input id="setPresentPts" class="form-input" type="number" value="${p.presentPoints}" ${isOwner ? "" : "disabled"} />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">كلمة مرور المتحكم الرئيسي</label>
+            <input id="setOwnerPass" class="form-input" type="text" value="${isOwner ? owner.password : "••••••••"}" ${isOwner ? "" : "disabled"} />
+          </div>
+          <div class="form-group" style="margin:0;display:flex;align-items:flex-end;">
+            <label class="switch-row" style="width:100%;">
+              <span>الحفظ التلقائي (localStorage)</span>
+              <input id="setAutoSave" type="checkbox" ${b.autoSave !== false ? "checked" : ""} ${isOwner ? "" : "disabled"} />
+            </label>
+          </div>
+          <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;">
+            ${isOwner ? `<button type="submit" class="btn-primary" style="width:auto;padding:10px 20px;">حفظ الإعدادات</button>` : ""}
+            ${isOwner ? `<button type="button" id="resetDefaultStateBtn" class="btn-secondary">استعادة الضبط الافتراضي</button>` : ""}
+          </div>
+        </form>
+        <div style="margin-top:12px;font-size:12.5px;color:var(--text-muted);">
+          مفتاح التخزين المحلي: <code>${core.STORAGE_KEY}</code>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindSettingsEvents() {
+    const form = document.getElementById("settingsForm");
+    const owner = auth.getCurrentUser();
+    if (form && auth.isOwnerUser(owner)) {
+      form.addEventListener("submit", e => {
+        e.preventDefault();
+        core.state.branding.systemTitle = document.getElementById("setSysTitle").value.trim() || core.state.branding.systemTitle;
+        core.state.branding.collegeName = document.getElementById("setCollege").value.trim() || core.state.branding.collegeName;
+        core.state.branding.departmentName = document.getElementById("setDept").value.trim() || core.state.branding.departmentName;
+        core.state.branding.autoSave = Boolean(document.getElementById("setAutoSave").checked);
+        core.state.pointsRule.presentPoints = Number(document.getElementById("setPresentPts").value) || 0;
+        const nextPass = document.getElementById("setOwnerPass").value;
+        if (nextPass && nextPass.trim()) {
+          owner.password = nextPass.trim();
+        }
+        core.saveAppState(core.state);
+        alert("تم حفظ الإعدادات وتحديث الواجهة.");
+        window.UST_RENDER_SHELL();
+      });
+    }
+
+    const resetBtn = document.getElementById("resetDefaultStateBtn");
+    if (resetBtn && auth.isOwnerUser(owner)) {
+      resetBtn.addEventListener("click", () => {
+        if (!confirm("هل تريد إعادة تهيئة البيانات الافتراضية؟")) return;
+        const fresh = core.buildInitialState();
+        fresh.session.loggedInUserId = owner.id;
+        core.state = fresh;
+        window.UST_CORE.state = fresh;
+        localStorage.setItem(core.STORAGE_KEY, JSON.stringify(fresh));
+        window.UST_RENDER_SHELL();
+      });
+    }
+  }
+
+  function renderNavTabs() {
+    const nav = document.getElementById("mainNavTabs");
+    if (!nav) return;
+
+    const tabs = [
+      { id: "summary", label: "مختصر لوحة التحكم" },
+      { id: "students", label: "قسم الطلاب" },
+      { id: "attendance", label: "كشف الحضور والغياب" },
+      { id: "courses", label: "المواد والدكاترة" }
+    ];
+
+    if (auth.isOwnerUser(auth.getCurrentUser())) {
+      tabs.push({ id: "permissions", label: "إدارة المستخدمين والصلاحيات" });
+    }
+    tabs.push({ id: "settings", label: "إعدادات اللوحة" });
+
+    if (!tabs.some(t => t.id === uiState.activeTab)) {
+      uiState.activeTab = "summary";
+    }
+
+    nav.innerHTML = tabs.map(t => `
+      <button type="button" class="nav-btn ${t.id === uiState.activeTab ? "active" : ""}" data-nav-tab="${t.id}">
+        ${t.label}
+      </button>
+    `).join("");
+
+    nav.querySelectorAll("[data-nav-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        uiState.activeTab = btn.getAttribute("data-nav-tab");
+        renderShell();
+      });
+    });
+  }
+
+  function renderShell() {
+    const b = core.state.branding;
+    const tEl = document.getElementById("headerSystemTitle");
+    const cEl = document.getElementById("headerCollegeSub");
+    if (tEl) tEl.textContent = b.systemTitle;
+    if (cEl) cEl.textContent = b.collegeName + " • " + b.departmentName;
+
+    renderNavTabs();
+    const mount = document.getElementById("workspaceMount");
+    if (!mount) return;
+
+    const p3a = window.UST_PART3A;
+    const p3b = window.UST_PART3B;
+    const p4a = window.UST_PART4A;
+
+    if (uiState.activeTab === "summary") {
+      mount.innerHTML = p3a ? p3a.renderDashboardSummary(uiState.searchQuery) : "";
+    } else if (uiState.activeTab === "students") {
+      mount.innerHTML = p3a ? p3a.renderStudentsSection(uiState.selectedLevel, uiState.searchQuery) : "";
+      document.querySelectorAll("[data-select-level]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          uiState.selectedLevel = btn.getAttribute("data-select-level");
+          renderShell();
+        });
+      });
+    } else if (uiState.activeTab === "attendance") {
+      mount.innerHTML = p4a ? p4a.renderAttendanceSection(uiState.selectedCourseId, uiState.searchQuery) : "";
+    } else if (uiState.activeTab === "courses") {
+      mount.innerHTML = p4a ? p4a.renderCoursesAndDoctorsSection() : "";
+    } else if (uiState.activeTab === "permissions") {
+      mount.innerHTML = auth.renderPermissionsManagerCard();
+    } else if (uiState.activeTab === "settings") {
+      mount.innerHTML = renderSettingsSection();
+    }
+
+    if (p3b) p3b.bindStudentsAndPermissionsEvents(renderShell);
+    if (p4a) p4a.bindAttendanceAndCoursesEvents(uiState, renderShell);
+    bindSettingsEvents();
+  }
+
+  const searchInput = document.getElementById("globalSearchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", e => {
+      uiState.searchQuery = e.target.value || "";
+      renderShell();
+    });
+  }
+
+  window.UST_RENDER_SHELL = renderShell;
+})();
+</script>
+<script>
+(function () {
+  const core = window.UST_CORE;
+  const auth = window.UST_AUTH;
+  if (!core || !auth) return;
+
+  function downloadBlob(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildStudentsRowsCsv() {
+    const headers = ["المعرف", "الاسم", "الكلية", "القسم", "المستوى", "النقاط"];
+    const rows = (core.state.students || []).map(s => [
+      s.id,
+      s.name,
+      s.college || core.state.branding.collegeName,
+      s.department || core.state.branding.departmentName,
+      s.level,
+      Number(s.points) || 0
+    ]);
+    return "\uFEFF" + [headers, ...rows]
+      .map(r => r.map(v => `"${String(v).replace(/"/g, "\"\"")}"`).join(","))
+      .join("\n");
+  }
+
+  function exportAsExcel() {
+    const csvData = buildStudentsRowsCsv();
+    downloadBlob(csvData, "pharmacy-students-excel.csv", "text/csv");
+  }
+
+  function exportAsWord() {
+    const b = core.state.branding;
+    const rowsHtml = (core.state.students || []).map((s, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${escapeHtml(s.id)}</td>
+        <td>${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.level)}</td>
+        <td>${Number(s.points) || 0}</td>
+      </tr>
+    `).join("");
+
+    const wordDoc = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:w="urn:schemas-microsoft-com:office:word"
+            xmlns="http://www.w3.org/TR/REC-html40" dir="rtl">
+      <head><meta charset="utf-8"><title>تقرير القسم</title></head>
+      <body style="font-family:Tahoma,Arial,sans-serif;direction:rtl;">
+        <h2>${escapeHtml(b.systemTitle)}</h2>
+        <p><strong>الكلية:</strong> ${escapeHtml(b.collegeName)} — <strong>القسم:</strong> ${escapeHtml(b.departmentName)}</p>
+        <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;">
+          <thead>
+            <tr><th>#</th><th>المعرف</th><th>الاسم</th><th>المستوى</th><th>النقاط</th></tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </body>
+      </html>
+    `;
+    downloadBlob(wordDoc, "pharmacy-report-word.doc", "application/msword");
+  }
+
+  function exportAsPdfPrint() {
+    const b = core.state.branding;
+    const rowsHtml = (core.state.students || []).map((s, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${escapeHtml(s.id)}</td>
+        <td>${escapeHtml(s.name)}</td>
+        <td>${escapeHtml(s.level)}</td>
+        <td>${Number(s.points) || 0}</td>
+      </tr>
+    `).join("");
+
+    const win = window.open("", "_blank", "width=850,height=650");
+    if (!win) {
+      alert("يرجى السماح بالنوافذ المنبثقة لتصدير PDF.");
+      return;
+    }
+    win.document.write(`
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="utf-8" />
+        <title>تصدير PDF</title>
+        <style>
+          body { font-family: Tahoma, Arial, sans-serif; padding: 24px; color: #0f172a; }
+          h2 { margin: 0 0 6px; color: #0b2545; }
+          table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+          th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: right; }
+          th { background: #f1f5f9; }
+        </style>
+      </head>
+      <body>
+        <h2>${escapeHtml(b.systemTitle)}</h2>
+        <div>الكلية: ${escapeHtml(b.collegeName)} • القسم: ${escapeHtml(b.departmentName)}</div>
+        <table>
+          <thead><tr><th>#</th><th>المعرف</th><th>الاسم</th><th>المستوى</th><th>النقاط</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <script>window.onload = function(){ window.print(); };<\/script>
+      </body>
+      </html>
+    `);
+    win.document.close();
+  }
+
+  function exportAsPowerPoint() {
+    const b = core.state.branding;
+    const studentsCount = (core.state.students || []).length;
+    const coursesCount = (core.state.courses || []).length;
+    const doctorsCount = (core.state.doctors || []).length;
+
+    const pptHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:p="urn:schemas-microsoft-com:office:powerpoint"
+            dir="rtl">
+      <head><meta charset="utf-8"><title>عرض تقديمي</title></head>
+      <body style="font-family:Tahoma,Arial,sans-serif;direction:rtl;background:#f8fafc;padding:24px;">
+        <div style="background:#0b2545;color:#fff;padding:20px;border-radius:12px;margin-bottom:16px;">
+          <h1>${escapeHtml(b.systemTitle)}</h1>
+          <p>${escapeHtml(b.collegeName)} — ${escapeHtml(b.departmentName)}</p>
+        </div>
+        <div style="background:#fff;padding:18px;border:1px solid #cbd5e1;border-radius:12px;">
+          <h2>ملخص البيانات الأكاديمية</h2>
+          <ul>
+            <li>عدد الطلاب المسجلين: ${studentsCount}</li>
+            <li>عدد المواد الدراسية: ${coursesCount}</li>
+            <li>عدد الدكاترة: ${doctorsCount}</li>
+          </ul>
+        </div>
+      </body>
+      </html>
+    `;
+    downloadBlob(pptHtml, "pharmacy-presentation.ppt", "application/vnd.ms-powerpoint");
+  }
+
+  function exportAsJson() {
+    downloadBlob(JSON.stringify(core.state, null, 2), "ust-bah-backup.json", "application/json");
+  }
+
+  function exportAsTxt() {
+    const lines = [
+      core.state.branding.systemTitle,
+      "الكلية: " + core.state.branding.collegeName,
+      "القسم: " + core.state.branding.departmentName,
+      "عدد الطلاب: " + (core.state.students || []).length,
+      "----------------------------------------"
+    ];
+    (core.state.students || []).forEach((s, i) => {
+      lines.push(`${i + 1}. ${s.name} (${s.id}) - ${s.level} - النقاط: ${Number(s.points) || 0}`);
+    });
+    downloadBlob(lines.join("\n"), "pharmacy-summary.txt", "text/plain");
+  }
+
+  function parseCsvLine(line) {
+    const res = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === "\"") {
+        if (inQuotes && line[i + 1] === "\"") {
+          cur += "\"";
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === "," && !inQuotes) {
+        res.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  function handleImportedFile(file, onDone) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const text = String(ev.target.result || "");
+      const lower = file.name.toLowerCase();
+
+      if (lower.endsWith(".json")) {
+        try {
+          const parsed = JSON.parse(text);
+          const merged = Object.assign({}, core.buildInitialState(), parsed, {
+            session: core.state.session
+          });
+          core.state = merged;
+          window.UST_CORE.state = merged;
+          core.saveAppState(core.state);
+          onDone("تم استيراد ملف JSON وحفظ الحالة بنجاح.", true);
+          return;
+        } catch (err) {
+          onDone("تعذر قراءة ملف JSON: تأكد من صحة البنية.", false);
+          return;
+        }
+      }
+
+      if (lower.endsWith(".csv")) {
+        const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
+        if (lines.length > 1) {
+          const importedStudents = [];
+          for (let i = 1; i < lines.length; i++) {
+            const cols = parseCsvLine(lines[i]);
+            if (cols.length >= 2 && cols[1]) {
+              importedStudents.push({
+                id: cols[0] || ("IMP-" + i),
+                name: cols[1],
+                college: cols[2] || core.state.branding.collegeName,
+                department: cols[3] || core.state.branding.departmentName,
+                level: cols[4] || "المستوى الرابع",
+                points: Number(cols[5]) || 0,
+                email: ""
+              });
+            }
+          }
+          if (importedStudents.length) {
+            core.state.students = importedStudents;
+            core.saveAppState(core.state);
+            onDone("تم استيراد " + importedStudents.length + " طالب من ملف Excel/CSV بنجاح.", true);
+            return;
+          }
+        }
+        onDone("ملف CSV لا يحتوي على صفوف طلاب صالحة.", false);
+        return;
+      }
+
+      if (lower.endsWith(".txt") || lower.endsWith(".doc") || lower.endsWith(".html")) {
+        const plain = text.replace(/<[^>]+>/g, "\n").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        let added = 0;
+        plain.forEach((line, idx) => {
+          const m = line.match(/^\d+\.\s*([^(]+)\(([^)]+)\)/);
+          if (m) {
+            core.state.students.push({
+              id: m[2].trim() || ("DOC-" + (idx + 1)),
+              name: m[1].trim(),
+              college: core.state.branding.collegeName,
+              department: core.state.branding.departmentName,
+              level: "المستوى الرابع",
+              points: 0,
+              email: ""
+            });
+            added++;
+          }
+        });
+        if (added > 0) {
+          core.saveAppState(core.state);
+          onDone("تم استخراج وإضافة " + added + " طالب من الملف بنجاح.", true);
+        } else {
+          core.state.importedNotes = (core.state.importedNotes || []).concat([{
+            fileName: file.name,
+            preview: plain.slice(0, 15).join(" | "),
+            importedAt: new Date().toISOString()
+          }]);
+          core.saveAppState(core.state);
+          onDone("تم حفظ محتوى الملف (" + file.name + ") ضمن البيانات المحلية بنجاح.", true);
+        }
+        return;
+      }
+
+      onDone("الصيغ المدعومة للاستيراد المباشر: JSON, CSV/Excel, TXT, DOC, HTML.", false);
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function renderImportExportSection() {
+    const canExport = auth.hasPermission("exportData") || auth.isOwnerUser(auth.getCurrentUser());
+    const canImport = auth.hasPermission("importData") || auth.isOwnerUser(auth.getCurrentUser());
+
+    return `
+      <div class="card">
+        <h2 style="margin:0 0 6px;">مربع الاستيراد والتصدير (Word، Excel، PDF، PowerPoint، JSON، TXT، CSV)</h2>
+        <p style="margin:0 0 14px;color:var(--text-muted);font-size:13px;">
+          تصدير واستيراد البيانات محلياً وحفظها تلقائياً في <code>localStorage</code> حسب الصلاحيات الممنوحة.
+        </p>
+
+        <div id="ioStatusAlert" class="alert-box hidden"></div>
+
+        <div style="margin-bottom:18px;">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">تصدير البيانات بالصيغ المطلوبة:</div>
+          ${canExport ? `
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" style="width:auto;" id="expWordBtn">تصدير Word (.doc)</button>
+              <button type="button" class="btn-primary" style="width:auto;" id="expExcelBtn">تصدير Excel (.csv)</button>
+              <button type="button" class="btn-primary" style="width:auto;" id="expPdfBtn">تصدير PDF (طباعة)</button>
+              <button type="button" class="btn-primary" style="width:auto;" id="expPptBtn">تصدير PowerPoint (.ppt)</button>
+              <button type="button" class="btn-secondary" id="expJsonBtn">نسخة كاملة (JSON)</button>
+              <button type="button" class="btn-secondary" id="expTxtBtn">ملخص نصي (TXT)</button>
+            </div>
+          ` : "<div class=\"alert-box alert-error\">ليس لديك صلاحية تصدير البيانات.</div>"}
+        </div>
+
+        <div>
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">استيراد ملفات البيانات إلى النظام:</div>
+          ${canImport ? `
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input id="importFileInput" class="form-input" type="file" style="max-width:420px;"
+                     accept=".json,.csv,.xls,.xlsx,.doc,.docx,.txt,.html,.ppt,.pptx,.pdf" />
+              <button type="button" class="btn-secondary" id="importFileBtn">استيراد الملف الآن</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">
+              ملاحظة: ملفات PDF وPowerPoint وWord تُصدَّر مباشرة؛ وللاستيراد الفوري للبيانات المجدولة يُفضّل JSON أو CSV/Excel أو TXT/DOC.
+            </div>
+          ` : "<div class=\"alert-box alert-error\">ليس لديك صلاحية استيراد البيانات.</div>"}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindImportExportEvents(rerender) {
+    const showIoAlert = (msg, ok) => {
+      const el = document.getElementById("ioStatusAlert");
+      if (!el) return;
+      el.textContent = msg;
+      el.className = "alert-box " + (ok ? "alert-success" : "alert-error");
+    };
+
+    const mapBtns = {
+      expWordBtn: exportAsWord,
+      expExcelBtn: exportAsExcel,
+      expPdfBtn: exportAsPdfPrint,
+      expPptBtn: exportAsPowerPoint,
+      expJsonBtn: exportAsJson,
+      expTxtBtn: exportAsTxt
+    };
+
+    Object.keys(mapBtns).forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", mapBtns[id]);
+    });
+
+    const impBtn = document.getElementById("importFileBtn");
+    const impInput = document.getElementById("importFileInput");
+    if (impBtn && impInput) {
+      impBtn.addEventListener("click", () => {
+        const file = impInput.files && impInput.files[0];
+        if (!file) {
+          showIoAlert("اختر ملفاً أولاً قبل الضغط على استيراد.", false);
+          return;
+        }
+        handleImportedFile(file, (msg, ok) => {
+          showIoAlert(msg, ok);
+          if (ok && typeof rerender === "function") rerender();
+        });
+      });
+    }
+  }
+
+  window.UST_PART4C = {
+    renderImportExportSection,
+    bindImportExportEvents
+  };
+})();
+</script>
+<script>
+(function () {
+  const prevRenderNav = window.UST_RENDER_SHELL;
+  const ioMod = window.UST_PART4C;
+  const core = window.UST_CORE;
+  const auth = window.UST_AUTH;
+  if (!ioMod || !core || !auth) return;
+
+  const navBar = document.getElementById("mainNavTabs");
+  const mount = document.getElementById("workspaceMount");
+
+  const origRenderShell = window.UST_RENDER_SHELL;
+  window.UST_RENDER_SHELL = function () {
+    if (typeof origRenderShell === "function") origRenderShell();
+    if (!navBar || !mount) return;
+
+    const canExport = auth.hasPermission("exportData") || auth.isOwnerUser(auth.getCurrentUser());
+    const canImport = auth.hasPermission("importData") || auth.isOwnerUser(auth.getCurrentUser());
+
+    if ((canExport || canImport) && !navBar.querySelector("[data-nav-tab=\"io\"]")) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "nav-btn";
+      btn.setAttribute("data-nav-tab", "io");
+      btn.textContent = "الاستيراد والتصدير";
+      const settingsBtn = navBar.querySelector("[data-nav-tab=\"settings\"]");
+      if (settingsBtn) {
+        navBar.insertBefore(btn, settingsBtn);
+      } else {
+        navBar.appendChild(btn);
+      }
+      btn.addEventListener("click", () => {
+        navBar.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mount.innerHTML = ioMod.renderImportExportSection();
+        ioMod.bindImportExportEvents(window.UST_RENDER_SHELL);
+      });
+    }
+  };
+})();
+</script>
+<script>
+(function () {
+  const core = window.UST_CORE;
+  const auth = window.UST_AUTH;
+  if (!core || !auth) return;
+
+  if (!Array.isArray(core.state.accountRequests)) {
+    core.state.accountRequests = [];
+    core.saveAppState(core.state);
+  }
+
+  function ensurePreviewGuestUser() {
+    let guest = core.state.users.find(u => u.id === "GUEST-PREVIEW");
+    if (!guest) {
+      guest = {
+        id: "GUEST-PREVIEW",
+        name: "زائر (معاينة فقط)",
+        roleLabel: "معاينة عامة — قراءة فقط",
+        password: "",
+        email: "",
+        active: true,
+        isOwner: false,
+        isPreviewGuest: true,
+        scopeLevel: "ALL",
+        permissions: Object.assign({}, core.DEFAULT_PERMISSIONS, {
+          studentsView: true,
+          attendanceView: true,
+          pointsView: true,
+          coursesView: true,
+          studentsAdd: false,
+          studentsEdit: false,
+          studentsDelete: false,
+          attendanceMark: false,
+          attendanceEdit: false,
+          pointsAdjust: false,
+          pointsReset: false,
+          coursesManage: false,
+          doctorsManage: false,
+          exportData: false,
+          importData: false
+        })
+      };
+      core.state.users.push(guest);
+      core.saveAppState(core.state);
+    }
+    return guest;
+  }
+
+  function injectGateSignupAndPreview() {
+    const loginForm = document.getElementById("loginForm");
+    if (!loginForm || document.getElementById("signupRequestBox")) return;
+
+    const actionRow = document.createElement("div");
+    actionRow.style.cssText = "display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;";
+    actionRow.innerHTML = `
+      <button type="button" id="openSignupBtn" class="btn-secondary" style="flex:1;">تقديم طلب حساب جديد</button>
+      <button type="button" id="previewSystemBtn" class="btn-secondary" style="flex:1;">معاينة المحتوى (قراءة فقط)</button>
+    `;
+    loginForm.insertAdjacentElement("afterend", actionRow);
+
+    const signupBox = document.createElement("div");
+    signupBox.id = "signupRequestBox";
+    signupBox.className = "recovery-panel hidden";
+    signupBox.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <strong style="font-size:13.5px;color:var(--navy-900);">طلب إنشاء حساب جديد</strong>
+        <button type="button" id="closeSignupBtn" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;">إغلاق</button>
+      </div>
+      <div id="signupAlert" class="alert-box hidden"></div>
+      <form id="accountRequestForm">
+        <div class="form-group">
+          <label class="form-label" for="reqFullName">الاسم الكامل</label>
+          <input id="reqFullName" class="form-input" type="text" placeholder="أدخل اسمك الكامل" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reqUniId">المعرف الجامعي المطلوب</label>
+          <input id="reqUniId" class="form-input" type="text" placeholder="مثال: STU-2026-01 أو DOC-05" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reqRoleNote">الصفة / سبب الطلب</label>
+          <input id="reqRoleNote" class="form-input" type="text" placeholder="مثال: طالب مستوى رابع / دكتور مادة / مندوب" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reqEmail">البريد الإلكتروني (اختياري)</label>
+          <input id="reqEmail" class="form-input" type="email" placeholder="name@university.edu" />
+        </div>
+        <button type="submit" class="btn-primary">إرسال طلب الحساب للمتحكم الرئيسي</button>
+      </form>
+    `;
+    actionRow.insertAdjacentElement("afterend", signupBox);
+
+    document.getElementById("openSignupBtn").addEventListener("click", () => {
+      signupBox.classList.remove("hidden");
+    });
+    document.getElementById("closeSignupBtn").addEventListener("click", () => {
+      signupBox.classList.add("hidden");
+    });
+
+    document.getElementById("previewSystemBtn").addEventListener("click", () => {
+      const guest = ensurePreviewGuestUser();
+      core.state.session = { loggedInUserId: guest.id, remember: false };
+      core.saveAppState(core.state);
+      auth.applySessionView();
+    });
+
+    document.getElementById("accountRequestForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const fullName = document.getElementById("reqFullName").value.trim();
+      const uniId = document.getElementById("reqUniId").value.trim();
+      const roleNote = document.getElementById("reqRoleNote").value.trim();
+      const email = document.getElementById("reqEmail").value.trim();
+      if (!fullName || !uniId) return;
+
+      core.state.accountRequests.push({
+        fullName,
+        uniId,
+        roleNote,
+        email,
+        status: "بانتظار إنشاء الحساب بواسطة المتحكم",
+        createdAt: new Date().toISOString()
+      });
+      core.saveAppState(core.state);
+
+      const alertEl = document.getElementById("signupAlert");
+      alertEl.textContent = "تم إرسال طلب الحساب بنجاح. يمكنك الآن معاينة المحتوى أو انتظار اعتماد الحساب وتحديد صلاحياته من المتحكم الرئيسي.";
+      alertEl.className = "alert-box alert-success";
+      e.target.reset();
+    });
+  }
+
+  function renderAccountRequestsBox() {
+    if (!auth.isOwnerUser(auth.getCurrentUser())) return "";
+    const reqs = core.state.accountRequests || [];
+    const rows = reqs.length
+      ? reqs.map((r, i) => `
+          <tr>
+            <td><strong>${r.uniId}</strong></td>
+            <td>${r.fullName}</td>
+            <td>${r.roleNote || "-"}</td>
+            <td>${r.email || "-"}</td>
+            <td>${r.status}</td>
+            <td>
+              <button type="button" class="btn-secondary" data-fill-req-user="${i}">تعبئة في نموذج الصلاحيات</button>
+            </td>
+          </tr>
+        `).join("")
+      : "<tr><td colspan=\"6\">لا توجد طلبات حسابات جديدة حالياً.</td></tr>";
+
+    return `
+      <div class="card">
+        <h3 style="margin:0 0 10px;">طلبات إنشاء الحسابات الجديدة</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>المعرف المطلوب</th>
+                <th>الاسم الكامل</th>
+                <th>الصفة / الملاحظة</th>
+                <th>البريد</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  const origRenderShell = window.UST_RENDER_SHELL;
+  window.UST_RENDER_SHELL = function () {
+    if (typeof origRenderShell === "function") origRenderShell();
+    const mount = document.getElementById("workspaceMount");
+    if (mount && auth.isOwnerUser(auth.getCurrentUser()) && !document.getElementById("accountReqCardInjected")) {
+      const navActive = document.querySelector("#mainNavTabs .nav-btn.active");
+      if (navActive && navActive.getAttribute("data-nav-tab") === "permissions") {
+        const wrapper = document.createElement("div");
+        wrapper.id = "accountReqCardInjected";
+        wrapper.innerHTML = renderAccountRequestsBox();
+        mount.appendChild(wrapper);
+
+        wrapper.querySelectorAll("[data-fill-req-user]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-fill-req-user"));
+            const item = core.state.accountRequests[idx];
+            if (!item) return;
+            const idInp = document.getElementById("permUserId");
+            const nameInp = document.getElementById("permUserName");
+            const roleInp = document.getElementById("permUserRole");
+            const emailInp = document.getElementById("permUserEmail");
+            const passInp = document.getElementById("permUserPass");
+            if (idInp) idInp.value = item.uniId;
+            if (nameInp) nameInp.value = item.fullName;
+            if (roleInp) roleInp.value = item.roleNote || "مستخدم جديد";
+            if (emailInp) emailInp.value = item.email || "";
+            if (passInp && !passInp.value) passInp.value = "User@2026";
+            item.status = "جاهز للحفظ وتحديد الصلاحيات";
+            core.saveAppState(core.state);
+          });
+        });
+      }
+    }
+  };
+
+  document.addEventListener("DOMContentLoaded", injectGateSignupAndPreview);
+})();
+</script>

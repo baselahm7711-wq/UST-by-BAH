@@ -1,0 +1,21 @@
+{
+  "accountRequests": [
+    {
+      "fullName": "Test Account",
+      "uniId": "TEST-01",
+      "roleNote": "Sync Check",
+      "email": "",
+      "status": "Pending",
+      "createdAt": "2026-11-29T03:00:00.000Z"
+    },
+    {
+      "fullName": "ابو صالح",
+      "uniId": "STU-100",
+      "roleNote": "طالب",
+      "email": "",
+      "status": "بانتظار إنشاء الحساب بواسطة المتحكم",
+      "createdAt": "2026-11-29T04:52:15.444Z"
+    }
+  ],
+  "updatedAt": "2026-11-29T04:52:43.704Z"
+}
